@@ -3,6 +3,7 @@ import NavBar from '../../components/NavBar'
 import ParentGate from '../../components/ParentGate'
 import HouseholdSupportCode from '../../components/HouseholdSupportCode'
 import ParentSupport from '../../components/ParentSupport'
+import AdminSupportLink from '../../components/AdminSupportLink'
 
 const parentCards = [
   {
@@ -101,6 +102,7 @@ export default function ParentPage() {
               ))}
             </section>
             <ParentSupport />
+            <AdminSupportLink />
             <HouseholdSupportCode />
           </>
         </ParentGate>

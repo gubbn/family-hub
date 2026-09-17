@@ -3,7 +3,6 @@ type SupportRequest = {
   category?: unknown
   message?: unknown
   source?: unknown
-  householdId?: unknown
   website?: unknown
 }
 
@@ -55,11 +54,6 @@ export async function POST(request: Request) {
     typeof body.category === 'string' ? body.category.trim() : ''
   const message = typeof body.message === 'string' ? body.message.trim() : ''
   const source = typeof body.source === 'string' ? body.source.trim() : ''
-  const householdId =
-    typeof body.householdId === 'string' && body.householdId.trim()
-      ? body.householdId.trim()
-      : null
-
   if (
     email.length > 320 ||
     !/^\S+@\S+\.\S+$/.test(email) ||
@@ -87,7 +81,7 @@ export async function POST(request: Request) {
 
   const authorization = request.headers.get('authorization')
   const rpcResponse = await fetch(
-    `${supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/submit_support_ticket`,
+    `${supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/submit_support_ticket_v2`,
     {
       method: 'POST',
       headers: {
@@ -102,7 +96,7 @@ export async function POST(request: Request) {
         ticket_category: category,
         ticket_message: message,
         ticket_source: source,
-        target_household_id: householdId,
+        target_household_id: null,
       }),
       cache: 'no-store',
     },
@@ -123,7 +117,26 @@ export async function POST(request: Request) {
     )
   }
 
-  const ticketNumber = (await rpcResponse.json()) as string
+  const ticketResult = (await rpcResponse.json()) as {
+    ticketNumber?: unknown
+    householdId?: unknown
+  }
+  const ticketNumber =
+    typeof ticketResult.ticketNumber === 'string'
+      ? ticketResult.ticketNumber
+      : ''
+  const householdId =
+    typeof ticketResult.householdId === 'string'
+      ? ticketResult.householdId
+      : null
+
+  if (!ticketNumber) {
+    console.error('Support ticket RPC returned an invalid response.')
+    return Response.json(
+      { error: 'Your ticket was saved, but confirmation is unavailable.' },
+      { status: 502 },
+    )
+  }
   const brevoApiKey = process.env.BREVO_API_KEY?.trim()
   const senderEmail = process.env.BREVO_SENDER_EMAIL?.trim()
   const notificationEmail = process.env.SUPPORT_NOTIFICATION_EMAIL?.trim()
@@ -178,5 +191,5 @@ export async function POST(request: Request) {
     )
   }
 
-  return Response.json({ ticketNumber }, { status: 201 })
+  return Response.json({ ticketNumber, householdId }, { status: 201 })
 }

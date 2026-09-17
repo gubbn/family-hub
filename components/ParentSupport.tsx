@@ -4,7 +4,7 @@ import { useHousehold } from './AuthProvider'
 import SupportForm from './SupportForm'
 
 export default function ParentSupport() {
-  const { householdId, user } = useHousehold()
+  const { user } = useHousehold()
 
   return (
     <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm">
@@ -21,7 +21,6 @@ export default function ParentSupport() {
           <div className="mt-4">
             <SupportForm
               defaultEmail={user.email || ''}
-              householdId={householdId}
               source="parent_zone"
             />
           </div>

@@ -185,6 +185,10 @@ export default function AuthProvider({
     return <SignInScreen />
   }
 
+  if (pathname === '/admin') {
+    return children
+  }
+
   if (!membership) {
     return (
       <HouseholdSetup

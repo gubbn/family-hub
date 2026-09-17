@@ -179,6 +179,12 @@ export default function OnboardingWizard({
     setStep(2)
   }
 
+  function skipPostcode() {
+    setPostcode('')
+    setMessage('')
+    setStep(2)
+  }
+
   function continueProfiles() {
     if (profiles.length === 0 || profiles.some((profile) => !profile.name.trim())) {
       setMessage('Give each family member or pet a name, or remove empty rows.')
@@ -229,19 +235,21 @@ export default function OnboardingWizard({
       .map((profile) => ({ ...profile, name: profile.name.trim() }))
       .filter((profile) => profile.name)
 
-    const { error: postcodeError } = await supabase.rpc(
-      'set_household_postcode',
-      {
-        target_household_id: householdId,
-        home_postcode: postcode,
-      }
-    )
+    if (postcode) {
+      const { error: postcodeError } = await supabase.rpc(
+        'set_household_postcode',
+        {
+          target_household_id: householdId,
+          home_postcode: postcode,
+        }
+      )
 
-    if (postcodeError) {
-      console.error('Save household postcode error:', postcodeError)
-      setMessage(postcodeError.message)
-      setSaving(false)
-      return
+      if (postcodeError) {
+        console.error('Save household postcode error:', postcodeError)
+        setMessage(postcodeError.message)
+        setSaving(false)
+        return
+      }
     }
 
     const { error } = await supabase.rpc('complete_guided_household_setup', {
@@ -382,16 +390,15 @@ export default function OnboardingWizard({
             </p>
             <label className="mt-6 block">
               <span className="mb-2 block text-sm font-medium">
-                Home postcode
+                Home postcode (optional)
               </span>
               <input
                 type="text"
                 autoComplete="postal-code"
-                required
                 value={postcode}
                 onChange={(event) => setPostcode(event.target.value)}
                 className="w-full rounded-2xl border border-slate-300 p-4 uppercase"
-                placeholder="e.g. NG22 9RU"
+                placeholder="Enter your home postcode"
                 maxLength={8}
               />
               <span className="mt-2 block text-sm text-slate-500">
@@ -405,6 +412,13 @@ export default function OnboardingWizard({
               className="mt-8 w-full rounded-2xl bg-blue-600 px-6 py-4 font-semibold text-white hover:bg-blue-700"
             >
               Start family setup
+            </button>
+            <button
+              type="button"
+              onClick={skipPostcode}
+              className="mt-3 w-full rounded-2xl border-2 border-slate-300 bg-white px-6 py-4 font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Add postcode later
             </button>
           </div>
         )}

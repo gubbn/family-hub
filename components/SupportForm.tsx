@@ -5,7 +5,6 @@ import { supabase } from '../lib/supabaseClient'
 
 type SupportFormProps = {
   defaultEmail?: string
-  householdId?: string
   source: 'parent_zone' | 'sign_in'
   title?: string
   description?: string
@@ -22,7 +21,6 @@ const categories = [
 
 export default function SupportForm({
   defaultEmail = '',
-  householdId,
   source,
   title = 'Help & Support',
   description = 'Tell us what has happened and we’ll get back to you by email.',
@@ -66,7 +64,6 @@ export default function SupportForm({
           category,
           message,
           source,
-          householdId,
           website,
         }),
       })
