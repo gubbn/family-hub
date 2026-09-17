@@ -2,6 +2,7 @@ import Link from 'next/link'
 import NavBar from '../../components/NavBar'
 import ParentGate from '../../components/ParentGate'
 import HouseholdSupportCode from '../../components/HouseholdSupportCode'
+import ParentSupport from '../../components/ParentSupport'
 
 const parentCards = [
   {
@@ -99,6 +100,7 @@ export default function ParentPage() {
                 </Link>
               ))}
             </section>
+            <ParentSupport />
             <HouseholdSupportCode />
           </>
         </ParentGate>

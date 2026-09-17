@@ -46,8 +46,10 @@ docker build `
   --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=$env:NEXT_PUBLIC_SUPABASE_ANON_KEY `
   -t family-hub .
 
-docker run --rm -p 3000:3000 family-hub
+docker run --rm -p 3021:3021 --env-file .env.local family-hub
 ```
+
+Open the Docker version at [http://localhost:3021](http://localhost:3021).
 
 Rebuild the image whenever application code or either build argument changes.
 
@@ -67,6 +69,13 @@ Connect the GitHub repository in Vercel, then add these variables under
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+To receive an email whenever a family submits a support request, also add:
+
+- `BREVO_API_KEY`
+- `BREVO_SENDER_EMAIL` (a sender verified in Brevo)
+- `BREVO_SENDER_NAME` (optional; defaults to `Family Hub`)
+- `SUPPORT_NOTIFICATION_EMAIL` (the inbox that should receive requests)
 
 Deploy the `main` branch after the Supabase redirect URLs include the final
 Vercel domain.

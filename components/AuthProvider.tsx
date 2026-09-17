@@ -12,6 +12,7 @@ import {
 } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import OnboardingWizard from './OnboardingWizard'
+import SupportForm from './SupportForm'
 
 type HouseholdMembership = {
   household_id: string
@@ -486,6 +487,15 @@ function SignInScreen() {
             {message}
           </p>
         )}
+
+        <div className="mt-6 border-t border-slate-200 pt-5 text-center text-sm">
+          <SupportForm
+            defaultEmail={email}
+            source="sign_in"
+            title="Help with signing in"
+            description="If you can’t get into Family Hub, tell us what is happening and we’ll reply by email."
+          />
+        </div>
       </section>
     </main>
   )

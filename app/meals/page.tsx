@@ -10,6 +10,7 @@ type FamilyMember = {
   id: string
   name: string
   avatar_emoji: string | null
+  role: 'parent' | 'child' | 'pet' | null
 }
 
 type MenuMeal = {
@@ -66,8 +67,9 @@ export default function MealsPage() {
       ] = await Promise.all([
         supabase
           .from('family_members')
-          .select('id, name, avatar_emoji')
+          .select('id, name, avatar_emoji, role')
           .eq('household_id', householdId)
+          .or('role.is.null,role.neq.pet')
           .order('display_order'),
         supabase
           .from('meal_plan')
@@ -85,7 +87,11 @@ export default function MealsPage() {
           .eq('household_id', householdId),
       ])
 
-      const safeMembers = membersData || []
+      const safeMembers = (membersData as FamilyMember[]) || []
+      const personIds = new Set(safeMembers.map((member) => member.id))
+      const safeRatings = ((ratingsData as MealRating[]) || []).filter(
+        (rating) => personIds.has(rating.family_member_id)
+      )
 
       if (membersError) console.error('Load meal members error:', membersError)
       if (planError) console.error('Load meal plan error:', planError)
@@ -93,11 +99,15 @@ export default function MealsPage() {
       if (mealsError) console.error('Load meal library error:', mealsError)
 
       setFamilyMembers(safeMembers)
-      setSelectedMember((current) => current || safeMembers[0]?.id || '')
+      setSelectedMember((current) =>
+        safeMembers.some((member) => member.id === current)
+          ? current
+          : safeMembers[0]?.id || ''
+      )
       setMenuMeals(
         joinMealsToPlan(planData || [], allMealsData || []) as MenuMeal[]
       )
-      setRatings((ratingsData as MealRating[]) || [])
+      setRatings(safeRatings)
       setAllMeals((allMealsData as Meal[]) || [])
     } catch (error) {
       console.error('Load meals failed:', error)

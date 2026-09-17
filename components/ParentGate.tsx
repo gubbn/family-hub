@@ -124,7 +124,7 @@ export default function ParentGate({ children }: Props) {
         Enter your PIN to continue.
       </p>
 
-      <div className="flex gap-3">
+      <div className="flex max-w-sm flex-col gap-3">
         <input
           type="password"
           inputMode="numeric"
@@ -138,14 +138,14 @@ export default function ParentGate({ children }: Props) {
               handleUnlock()
             }
           }}
-          className="rounded-2xl border border-slate-200 p-4 text-xl"
+          className="w-full rounded-2xl border border-slate-200 p-4 text-xl"
           placeholder="PIN"
         />
 
         <button
           type="button"
           onClick={handleUnlock}
-          className="rounded-2xl bg-blue-600 px-6 py-4 text-xl font-semibold text-white hover:bg-blue-700"
+          className="w-full rounded-2xl bg-blue-600 px-6 py-4 text-xl font-semibold text-white hover:bg-blue-700"
         >
           Unlock
         </button>
