@@ -64,14 +64,20 @@ export default function ChoresPage() {
       const membersResponse = await supabase
         .from('family_members')
         .select('id, name, avatar_emoji')
+        .eq('profile_state', 'active')
         .or('role.is.null,role.neq.pet')
         .order('display_order')
 
       const safeMembers = membersResponse.data || []
-      const activeMember = selectedMember || safeMembers[0]?.id || ''
+      const activeMember = safeMembers.find((member) => member.id === selectedMember)?.id || safeMembers[0]?.id || ''
 
-      if (!selectedMember && activeMember) {
+      if (selectedMember !== activeMember) {
         setSelectedMember(activeMember)
+      }
+      if (!activeMember) {
+        setFamilyMembers([])
+        setChores([])
+        return
       }
 
       const [assignmentsResponse, completionsResponse, spendingResponse] =

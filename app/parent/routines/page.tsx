@@ -61,6 +61,7 @@ export default function ParentRoutinesPage() {
       .from('family_members')
       .select('id, name, role, avatar_emoji')
       .eq('household_id', householdId)
+      .eq('profile_state', 'active')
       .order('display_order')
 
     if (routinesError) {

@@ -24,6 +24,7 @@ export default function RoutinesPage() {
     const { data, error } = await supabase
       .from('family_members')
       .select('id, name, avatar_emoji, role')
+      .eq('profile_state', 'active')
       .order('display_order')
 
     if (error) {
@@ -38,7 +39,7 @@ export default function RoutinesPage() {
     ]
     setFamilyMembers(safeMembers)
 
-    setSelectedMember((current) => current || safeMembers[0]?.id || '')
+    setSelectedMember((current) => safeMembers.some((member) => member.id === current) ? current : safeMembers[0]?.id || '')
   }
 
   async function resetTodayRoutines() {

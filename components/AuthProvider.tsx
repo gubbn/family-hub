@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import { stopCalendarPushOnSignOut } from '@/lib/calendarPush'
 import OnboardingWizard from './OnboardingWizard'
 import SupportForm from './SupportForm'
 
@@ -162,6 +163,7 @@ export default function AuthProvider({
       role: membership.role,
       refreshHousehold,
       signOut: async () => {
+        await stopCalendarPushOnSignOut(user.id).catch(() => {})
         await supabase.auth.signOut()
       },
     }

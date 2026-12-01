@@ -13,5 +13,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#f1f5f9",
     orientation: "any",
     categories: ["lifestyle", "productivity"],
+    icons: [
+      { src: "/family-hub-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/family-hub-512.png", sizes: "512x512", type: "image/png" },
+    ],
   };
 }

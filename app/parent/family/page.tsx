@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabaseClient'
 import NavBar from '../../../components/NavBar'
 import ParentGate from '../../../components/ParentGate'
 import ParentBackButton from '../../../components/ParentBackButton'
+import { useHousehold } from '@/components/AuthProvider'
 const emojiOptions = [
   '🙂',
   '😀',
@@ -36,20 +37,26 @@ type FamilyMember = {
   avatar_emoji: string | null
   favourite_colour: string | null
   pet_type: 'dog' | 'cat' | 'other' | null
+  profile_state: 'active' | 'paused' | 'removed'
 }
 
 export default function ParentFamilyPage() {
+  const { householdId } = useHousehold()
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([])
   const [newName, setNewName] = useState('')
   const [newEmoji, setNewEmoji] = useState('🙂')
   const [newRole, setNewRole] = useState('child')
   const [newPetIsDog, setNewPetIsDog] = useState(false)
   const [status, setStatus] = useState('')
+  const [confirmRemoval, setConfirmRemoval] = useState<string | null>(null)
+  const [savingProfile, setSavingProfile] = useState(false)
 
-  async function loadFamilyMembers() {
+  const loadFamilyMembers = useCallback(async () => {
     const { data, error } = await supabase
       .from('family_members')
-      .select('id, name, role, avatar_emoji, favourite_colour, pet_type')
+      .select('id, name, role, avatar_emoji, favourite_colour, pet_type, profile_state')
+      .eq('household_id', householdId)
+      .neq('profile_state', 'removed')
       .order('display_order')
 
     if (error) {
@@ -59,7 +66,7 @@ export default function ParentFamilyPage() {
     }
 
     setFamilyMembers(data || [])
-  }
+  }, [householdId])
 
   async function addFamilyMember() {
     const trimmedName = newName.trim()
@@ -72,6 +79,7 @@ export default function ParentFamilyPage() {
     const { error } = await supabase
       .from('family_members')
       .insert({
+        household_id: householdId,
         name: trimmedName,
         avatar_emoji: newEmoji.trim() || '🙂',
         role: newRole,
@@ -100,6 +108,8 @@ export default function ParentFamilyPage() {
       .from('family_members')
       .update(updates)
       .eq('id', memberId)
+      .eq('household_id', householdId)
+      .neq('profile_state', 'removed')
 
     if (error) {
       console.error('Update family member error:', error)
@@ -111,9 +121,28 @@ export default function ParentFamilyPage() {
     await loadFamilyMembers()
   }
 
+  async function changeProfileState(member: FamilyMember, state: FamilyMember['profile_state']) {
+    if (savingProfile) return
+    setSavingProfile(true)
+    const { data, error } = await supabase.from('family_members').update({ profile_state: state })
+      .eq('id', member.id).eq('household_id', householdId).eq('profile_state', member.profile_state)
+      .select('id').maybeSingle()
+    setSavingProfile(false)
+    if (error || !data) {
+      setStatus('Could not update this profile. Unlock the Parent Zone and try again.')
+      await loadFamilyMembers()
+      return
+    }
+    setConfirmRemoval(null)
+    setFamilyMembers((members) => state === 'removed' ? members.filter(({ id }) => id !== member.id)
+      : members.map((item) => item.id === member.id ? { ...item, profile_state: state } : item))
+    const action = state === 'active' ? 'resumed' : state
+    setStatus(`${member.name} ${action}.`)
+  }
+
   useEffect(() => {
     loadFamilyMembers()
-  }, [])
+  }, [loadFamilyMembers])
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900">
@@ -128,7 +157,7 @@ export default function ParentFamilyPage() {
 
         <ParentGate>
           {status && (
-            <section className="mb-6 rounded-2xl bg-white p-4 text-sm text-slate-500 shadow-sm">
+            <section role="status" className="mb-6 rounded-2xl bg-white p-4 text-sm text-slate-700 shadow-sm">
               {status}
             </section>
           )}
@@ -218,12 +247,14 @@ export default function ParentFamilyPage() {
                   className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[1fr_100px_140px]"
                 >
                   <input
-                    value={member.name}
-                    onChange={(event) =>
-                      updateFamilyMember(member.id, {
-                        name: event.target.value,
-                      })
-                    }
+                    key={member.name}
+                    aria-label={`${member.name} name`}
+                    defaultValue={member.name}
+                    onBlur={(event) => {
+                      const name = event.target.value.trim()
+                      if (!name) event.target.value = member.name
+                      else if (name !== member.name) void updateFamilyMember(member.id, { name })
+                    }}
                     className="rounded-xl border border-slate-200 bg-white p-3"
                   />
 
@@ -278,6 +309,27 @@ export default function ParentFamilyPage() {
                       </span>
                     </label>
                   )}
+                  <div className="flex flex-wrap items-center gap-3 md:col-span-3">
+                    {member.profile_state === 'paused' && <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-900">Paused</span>}
+                    {confirmRemoval === member.id ? (
+                      <>
+                        <p className="text-sm">Remove {member.name}&apos;s profile? Their activity history will be kept.</p>
+                        <button type="button" disabled={savingProfile} onClick={() => changeProfileState(member, 'removed')}
+                          className="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Remove profile</button>
+                        <button type="button" disabled={savingProfile} onClick={() => setConfirmRemoval(null)}
+                          className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold">Cancel</button>
+                      </>
+                    ) : (
+                      <>
+                        <button type="button" disabled={savingProfile} onClick={() => changeProfileState(member, member.profile_state === 'paused' ? 'active' : 'paused')}
+                          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">
+                          {member.profile_state === 'paused' ? 'Resume' : 'Pause'}
+                        </button>
+                        <button type="button" disabled={savingProfile} onClick={() => setConfirmRemoval(member.id)}
+                          className="rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-700 disabled:opacity-50">Remove</button>
+                      </>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

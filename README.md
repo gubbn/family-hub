@@ -62,6 +62,46 @@ npm run check
 This runs linting, TypeScript checks, and the production build. GitHub Actions
 runs the same checks on pushes and pull requests.
 
+## Calendar and reminders
+
+In **Parent Zone → Our Week**, import an iCalendar (`.ics`) export of up to 2 MB.
+Our Day shows dated events from the export alongside manually entered weekly events.
+Upload a fresh export to replace the shared import when the source calendar changes.
+
+Each device can opt into one daily reminder in **Parent Zone → Our Week**. Choose
+Today, Tomorrow, or This week. The weekly reminder covers today through Sunday.
+Reminders use the device time zone saved with the reminder. On iPhone and iPad,
+add Family Hub to the Home Screen and open it from there to enable push.
+
+For a new deployment, apply the calendar migration and deploy the
+`calendar-reminders` Supabase Edge Function. Generate a VAPID key pair and a
+32-byte URL-safe random dispatch token. In Supabase Vault, add the following secrets.
+
+| Vault secret | Value |
+| --- | --- |
+| `family_hub_vapid_private_key` | Private VAPID key |
+| `family_hub_calendar_dispatch_token` | Base64url dispatch token without padding |
+| `family_hub_calendar_worker_url` | `https://<project-ref>.supabase.co/functions/v1/calendar-reminders` |
+
+Set the matching public VAPID key in `public.calendar_push_settings` and schedule
+the dispatcher from the Supabase SQL editor. Keep the key pair stable so existing
+browser subscriptions continue to work.
+
+```sql
+insert into public.calendar_push_settings (public_key) values ('<public-vapid-key>');
+
+select cron.schedule(
+  'family-hub-calendar-reminders', '*/15 * * * *',
+  'select private.queue_calendar_reminders()'
+);
+```
+
+## Family profiles
+
+In **Parent Zone → Family**, pause a profile to hide it from active lists, or
+resume it to pick up where it left off. Removing a profile hides it and keeps
+past activity. Manage adult sign-in access separately in **Parent Zone → Access**.
+
 ## Vercel
 
 Connect the GitHub repository in Vercel, then add these variables under

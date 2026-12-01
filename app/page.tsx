@@ -9,6 +9,8 @@ import { useHousehold } from '../components/AuthProvider'
 import { supabase } from '../lib/supabaseClient'
 import { calculatePointBalances } from '../lib/points'
 import { joinMealsToPlan } from '../lib/mealPlan'
+import { useCalendarClock } from '@/lib/useCalendarClock'
+import { addDays, calendarOccurrences, eventTimeLabel, nextEventForDay, weekday, type WeeklyEvent } from '@/supabase/functions/_shared/calendar'
 
 type MealPlanItem = {
   day_of_week: number
@@ -35,16 +37,6 @@ type FamilyMember = {
   avatar_emoji: string | null
   role: string | null
   pet_type: string | null
-}
-
-type WeeklyEvent = {
-  id: string
-  title: string
-  day_of_week: number
-  start_time: string | null
-  end_time: string | null
-  location: string | null
-  notes: string | null
 }
 
 type DashboardChore = {
@@ -111,16 +103,15 @@ export default function Home() {
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([])
   const [points, setPoints] = useState<Record<string, number>>({})
   const [events, setEvents] = useState<WeeklyEvent[]>([])
+  const [calendar, setCalendar] = useState<string>()
   const [choreAssignments, setChoreAssignments] = useState<ChoreAssignment[]>([])
   const [choreCompletions, setChoreCompletions] = useState<Completion[]>([])
   const [routineStreaks, setRoutineStreaks] = useState<RoutineStreak[]>([])
   const [loading, setLoading] = useState(true)
   const [hasDog, setHasDog] = useState(false)
 
-  const todayNumber = useMemo(() => {
-    const jsDay = new Date().getDay()
-    return jsDay === 0 ? 7 : jsDay
-  }, [])
+  const { today, time, timeZone } = useCalendarClock()
+  const todayNumber = weekday(today)
 
   const loadDashboardData = useCallback(async () => {
     if (!householdId) {
@@ -145,6 +136,7 @@ export default function Home() {
       .from('family_members')
       .select('id, name, avatar_emoji, role, pet_type')
       .eq('household_id', householdId)
+      .eq('profile_state', 'active')
       .order('display_order')
 
     const { data: completedData, error: completedError } = await supabase
@@ -172,13 +164,11 @@ export default function Home() {
       `)
       .eq('household_id', householdId)
 
-    const { data: eventsData, error: eventsError } = await supabase
-      .from('weekly_events')
-      .select('*')
-      .eq('household_id', householdId)
-      .eq('active', true)
-      .order('day_of_week')
-      .order('start_time')
+    const [weekly, imported] = await Promise.all([
+      supabase.from('weekly_events').select('id, title, day_of_week, start_time, end_time, location, notes')
+        .eq('household_id', householdId).eq('active', true),
+      supabase.from('calendar_imports').select('contents').eq('household_id', householdId).maybeSingle(),
+    ])
 
     const { data: streakData, error: streakError } = await supabase
       .from('completion_streaks')
@@ -198,7 +188,8 @@ export default function Home() {
     if (membersError) console.error('Members error:', membersError)
     if (completedError) console.error('Completed chores error:', completedError)
     if (assignmentError) console.error('Chore assignments error:', assignmentError)
-    if (eventsError) console.error('Weekly events error:', eventsError)
+    if (weekly.error) console.error('Weekly events error:', weekly.error)
+    if (imported.error) console.error('Imported calendar could not load:', imported.error.code)
     if (streakError) console.error('Routine streaks error:', streakError)
     if (spendingError) console.error('Reward spending error:', spendingError)
 
@@ -214,7 +205,8 @@ export default function Home() {
     )
     setChoreCompletions((completedData as Completion[]) || [])
     setChoreAssignments((assignmentData as ChoreAssignment[]) || [])
-    setEvents((eventsData as WeeklyEvent[]) || [])
+    setEvents(weekly.data || [])
+    setCalendar(imported.data?.contents)
     setRoutineStreaks((streakData as RoutineStreak[]) || [])
 
     setPoints(
@@ -244,23 +236,14 @@ export default function Home() {
     month: 'long',
   })
 
-  const upcomingEvent = useMemo(() => {
-    const now = new Date()
-
-    const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now
-      .getMinutes()
-      .toString()
-      .padStart(2, '0')}`
-
-    return (
-      events.find(
-        (event) =>
-          event.day_of_week === todayNumber &&
-          event.start_time &&
-          event.start_time >= currentTime
-      ) || null
-    )
-  }, [events, todayNumber])
+  const todaysCalendar = useMemo(() => {
+    try {
+      return calendarOccurrences(calendar, today, addDays(today, 1), timeZone)
+    } catch {
+      return []
+    }
+  }, [calendar, today, timeZone])
+  const upcomingEvent = nextEventForDay(today, time, events, todaysCalendar)
 
   const leaderboard = useMemo(() => {
     return familyMembers
@@ -474,8 +457,7 @@ export default function Home() {
                     </div>
 
                     <div className="mt-1 text-sm text-slate-600">
-                      {upcomingEvent.start_time}
-                      {upcomingEvent.end_time && ` - ${upcomingEvent.end_time}`}
+                      {eventTimeLabel(upcomingEvent, today)}
                     </div>
 
                     {upcomingEvent.location && (

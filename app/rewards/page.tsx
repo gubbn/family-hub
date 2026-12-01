@@ -50,6 +50,7 @@ export default function RewardsPage() {
         supabase
           .from('family_members')
           .select('id, name, avatar_emoji, role')
+          .eq('profile_state', 'active')
           .neq('role', 'pet')
           .order('display_order'),
         supabase
@@ -83,7 +84,7 @@ export default function RewardsPage() {
     setRewards((rewardsResult.data || []) as Reward[])
     setCompletions((completionsResult.data || []) as Completion[])
     setRequests((requestsResult.data || []) as RewardRequest[])
-    setSelectedMember((current) => current || safeMembers[0]?.id || '')
+    setSelectedMember((current) => safeMembers.some((member) => member.id === current) ? current : safeMembers[0]?.id || '')
     setLoading(false)
   }, [])
 

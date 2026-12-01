@@ -6,6 +6,8 @@ import NavBar from '../../../components/NavBar'
 import ParentGate from '../../../components/ParentGate'
 import ParentBackButton from '../../../components/ParentBackButton'
 import { useHousehold } from '../../../components/AuthProvider'
+import CalendarImport from '@/components/CalendarImport'
+import CalendarReminders from '@/components/CalendarReminders'
 
 const days = [
   '',
@@ -218,6 +220,10 @@ export default function ParentSchedulePage() {
         </h1>
 
         <ParentGate>
+          <div className="mb-6 grid gap-4">
+            <CalendarImport />
+            <CalendarReminders />
+          </div>
           <section className="mb-6 rounded-3xl bg-blue-50 p-5 shadow-sm sm:p-6">
             <label
               htmlFor="week-day"

@@ -69,6 +69,7 @@ export default function MealsPage() {
           .from('family_members')
           .select('id, name, avatar_emoji, role')
           .eq('household_id', householdId)
+          .eq('profile_state', 'active')
           .or('role.is.null,role.neq.pet')
           .order('display_order'),
         supabase
