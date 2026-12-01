@@ -24,3 +24,29 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@media (width < 48rem) {
+  html:has([data-hub-shell]) {
+    scroll-padding-block-end: calc(4rem + env(safe-area-inset-bottom));
+  }
+
+  [data-hub-shell] main {
+    padding-inline: 1rem;
+    padding-top: 1rem;
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+
+  [data-hub-shell] main h1 {
+    font-size: clamp(1.75rem, 7vw, 2.125rem);
+    line-height: 1.15;
+  }
+
+  [data-hub-shell] main :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+    max-inline-size: 100%;
+    font-size: 1rem;
+  }
+
+  [data-hub-shell] [data-mobile-hidden="true"] {
+    display: none !important;
+  }
+}

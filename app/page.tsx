@@ -11,6 +11,7 @@ import { calculatePointBalances } from '../lib/points'
 import { joinMealsToPlan } from '../lib/mealPlan'
 import { useCalendarClock } from '@/lib/useCalendarClock'
 import { loadCalendarSources } from '@/lib/calendarSources'
+import MobileSections from '@/components/MobileSections'
 import {
   addDays, appointmentFields, datedCalendarEvents, eventTimeLabel, nextEventForDay, weekday,
   type CalendarAppointment, type ImportedCalendarSource, type WeeklyEvent,
@@ -103,6 +104,7 @@ function formatNames(names: string[]) {
 
 export default function Home() {
   const { householdId, householdName } = useHousehold()
+  const [mobileSection, setMobileSection] = useState<'today' | 'progress'>('today')
   const [mealPlan, setMealPlan] = useState<MealPlanItem[]>([])
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([])
   const [points, setPoints] = useState<Record<string, number>>({})
@@ -392,27 +394,31 @@ export default function Home() {
       <div className="mx-auto max-w-6xl">
         <NavBar />
 
-        <section className="mb-4 rounded-2xl bg-white p-5 shadow-sm">
+        <section className="mb-3 md:mb-4 md:rounded-2xl md:bg-white md:p-5 md:shadow-sm">
           <h1 className="mb-2 text-3xl font-bold tracking-tight">
             {householdName}
           </h1>
 
-          <p className="text-sm text-slate-600">
+          <p className="hidden text-sm text-slate-600 md:block">
             Chores, routines, meals and family plans in one place.
           </p>
         </section>
 
-        <section className="mb-4 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-2xl bg-white p-5 shadow-sm">
-            <div className="mb-3 flex items-center justify-between gap-3">
+        <MobileSections label="Dashboard sections" selected={mobileSection} onSelect={setMobileSection}
+          sections={[{ id: 'today', label: 'Today' }, { id: 'progress', label: 'Family progress' }]} />
+
+        <section className="mb-3 grid gap-3 md:mb-4 md:gap-4 lg:grid-cols-2">
+          <div data-mobile-hidden={mobileSection !== 'today'} className="rounded-2xl bg-white p-3 shadow-sm md:p-5">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 md:mb-3">
               <h2 className="text-xl font-semibold">{currentDate}</h2>
               <WeatherCard />
             </div>
 
-            <div className="grid gap-3">
-              <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
-                <div className="text-xs font-medium text-orange-700">
-                  Meal of the day
+            <div className="grid gap-2 md:gap-3">
+              <div className="rounded-xl border border-orange-200 bg-orange-50 p-3 md:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-orange-800">
+                  <span>Meal of the day</span>
+                  <Link href="/meals" className="rounded-md font-semibold underline underline-offset-2 md:hidden">View menu</Link>
                 </div>
 
                 {loading && (
@@ -429,7 +435,7 @@ export default function Home() {
 
                 {!loading && mealTitle && (
                   <>
-                    <div className="mt-1 text-2xl font-bold">
+                    <div className="mt-1 break-words text-lg font-bold md:text-2xl">
                       {mealTitle}
                     </div>
 
@@ -442,9 +448,10 @@ export default function Home() {
                 )}
               </div>
 
-              <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-                <div className="text-xs font-medium text-blue-700">
-                  Coming up next
+              <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 md:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-blue-800">
+                  <span>Coming up next</span>
+                  <Link href="/schedule" className="rounded-md font-semibold underline underline-offset-2 md:hidden">View calendar</Link>
                 </div>
 
                 {!upcomingEvent && (
@@ -455,7 +462,7 @@ export default function Home() {
 
                 {upcomingEvent && (
                   <>
-                    <div className="mt-1 text-2xl font-bold">
+                    <div className="mt-1 break-words text-lg font-bold md:text-2xl">
                       {upcomingEvent.title}
                     </div>
 
@@ -480,7 +487,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-5 shadow-sm">
+          <div data-mobile-hidden={mobileSection !== 'progress'} className="rounded-2xl bg-white p-3 shadow-sm md:p-5">
             <h2 className="mb-1 text-xl font-semibold">Points &amp; Rewards</h2>
             <p className="mb-3 text-sm text-slate-500">
               Available points after approved rewards.
@@ -490,9 +497,9 @@ export default function Home() {
               {leaderboard.map((member, index) => (
                 <div
                   key={member.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2 md:p-3"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-2 md:gap-3">
                     <div className="w-6 text-sm font-bold text-slate-500">
                       #{index + 1}
                     </div>
@@ -501,10 +508,10 @@ export default function Home() {
                       {member.avatar_emoji || '🙂'}
                     </div>
 
-                    <div className="font-medium">{member.name}</div>
+                    <div className="break-words font-medium">{member.name}</div>
                   </div>
 
-                  <div className="text-lg font-bold text-blue-600">
+                  <div className="shrink-0 text-sm font-bold text-blue-700 md:text-lg">
                     {member.total} pts
                   </div>
                 </div>
@@ -520,7 +527,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mb-4 rounded-2xl bg-white p-5 shadow-sm">
+        <section data-mobile-hidden={mobileSection !== 'progress'} className="mb-3 rounded-2xl bg-white p-3 shadow-sm md:mb-4 md:p-5">
           <h2 className="mb-4 text-xl font-semibold">🎉 Family Wins</h2>
 
           <div className="grid gap-3 md:grid-cols-2">
@@ -570,9 +577,9 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mb-4 grid gap-4 md:grid-cols-3">
-          <div className="rounded-2xl bg-white p-5 shadow-sm">
-            <div className="text-3xl">🧹</div>
+        <section data-mobile-hidden={mobileSection !== 'today'} className="mb-4 grid grid-cols-3 gap-2 md:gap-4">
+          <div className="rounded-2xl bg-white p-2 shadow-sm md:p-5">
+            <div className="hidden text-3xl md:block">🧹</div>
 
             <div className="mt-2 text-sm font-medium text-slate-500">
               Chores due
@@ -583,8 +590,8 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-5 shadow-sm">
-            <div className="text-3xl">✅</div>
+          <div className="rounded-2xl bg-white p-2 shadow-sm md:p-5">
+            <div className="hidden text-3xl md:block">✅</div>
 
             <div className="mt-2 text-sm font-medium text-slate-500">
               Completed today
@@ -595,8 +602,8 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-5 shadow-sm">
-            <div className="text-3xl">⭐</div>
+          <div className="rounded-2xl bg-white p-2 shadow-sm md:p-5">
+            <div className="hidden text-3xl md:block">⭐</div>
 
             <div className="mt-2 text-sm font-medium text-slate-500">
               Points earned today

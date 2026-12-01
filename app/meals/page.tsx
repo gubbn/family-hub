@@ -1,10 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { supabase } from '../../lib/supabaseClient'
 import NavBar from '../../components/NavBar'
 import { useHousehold } from '../../components/AuthProvider'
 import { joinMealsToPlan } from '../../lib/mealPlan'
+import MobileMemberPicker from '@/components/MobileMemberPicker'
+import MobileSections from '@/components/MobileSections'
+import { useCalendarClock } from '@/lib/useCalendarClock'
+import { weekday } from '@/supabase/functions/_shared/calendar'
 
 type FamilyMember = {
   id: string
@@ -45,6 +50,9 @@ const dayNames: Record<number, string> = {
 
 export default function MealsPage() {
   const { householdId } = useHousehold()
+  const { today } = useCalendarClock()
+  const currentDay = weekday(today)
+  const [mobileSection, setMobileSection] = useState<'today' | 'week' | 'ratings'>('today')
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([])
   const [selectedMember, setSelectedMember] = useState('')
   const [menuMeals, setMenuMeals] = useState<MenuMeal[]>([])
@@ -224,12 +232,16 @@ export default function MealsPage() {
       <div className="mx-auto max-w-7xl">
         <NavBar />
 
-        <h1 className="mb-6 text-5xl font-bold tracking-tight">Meals</h1>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 md:mb-6">
+          <h1 className="text-5xl font-bold tracking-tight">Meals</h1>
+          <Link href="/shopping" className="inline-flex min-h-11 items-center rounded-xl bg-white px-3 text-sm font-semibold text-blue-800 hover:bg-blue-50 md:hidden">Shopping list</Link>
+        </div>
 
-        <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 text-2xl font-semibold">Who&apos;s rating?</h2>
+        <section data-mobile-hidden={mobileSection === 'ratings'} className="mb-3 rounded-2xl bg-white p-3 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
+          <MobileMemberPicker label="Rating as" members={familyMembers} selected={selectedMember} onSelect={setSelectedMember} />
+          <h2 className="mb-5 hidden text-2xl font-semibold md:block">Who&apos;s rating?</h2>
 
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="hidden gap-4 md:grid md:grid-cols-4">
             {familyMembers.map((member) => (
               <button
                 key={member.id}
@@ -250,20 +262,28 @@ export default function MealsPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl bg-white p-6 shadow-sm">
-          <h2 className="mb-2 text-3xl font-semibold">This Week&apos;s Menu</h2>
+        <MobileSections label="Meal sections" selected={mobileSection} onSelect={setMobileSection}
+          sections={[{ id: 'today', label: 'Today' }, { id: 'week', label: 'This week' }, { id: 'ratings', label: 'Family ratings' }]} />
+        <section data-mobile-hidden={mobileSection === 'ratings'} className="rounded-2xl bg-white p-3 shadow-sm md:rounded-3xl md:p-6">
+          <h2 className="mb-2 text-xl font-semibold md:text-3xl">
+            <span className="md:hidden">{mobileSection === 'today' ? 'Today’s menu' : 'This week’s menu'}</span>
+            <span className="hidden md:inline">This Week&apos;s Menu</span>
+          </h2>
 
-          <p className="mb-5 text-sm text-slate-500">
+          <p className="mb-5 hidden text-sm text-slate-500 md:block">
             Rate the meals currently on this week&apos;s menu.
           </p>
 
           {loading && <p className="text-slate-500">Loading meals...</p>}
 
           {!loading && menuMeals.length === 0 && (
-            <p className="text-slate-500">No meals planned this week.</p>
+            <p data-mobile-hidden={mobileSection === 'today'} className="text-slate-500">No meals planned this week.</p>
+          )}
+          {!loading && mobileSection === 'today' && !menuMeals.some((item) => item.day_of_week === currentDay && getMealFromPlan(item)) && (
+            <p className="text-sm text-slate-600 md:hidden">No meal planned for today.</p>
           )}
 
-          <div className="space-y-4">
+          <div className="space-y-2 md:space-y-4">
             {menuMeals.map((item) => {
               const meal = getMealFromPlan(item)
 
@@ -276,15 +296,16 @@ export default function MealsPage() {
               return (
                 <div
                   key={item.id}
-                  className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
+                  data-mobile-hidden={mobileSection === 'today' && item.day_of_week !== currentDay}
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-3 md:rounded-2xl md:p-5"
                 >
-                  <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                  <div className="mb-2 flex flex-wrap items-start justify-between gap-2 md:mb-4 md:gap-3">
                     <div>
                       <p className="text-sm font-medium text-slate-500">
                         {dayNames[item.day_of_week] || 'Menu day'}
                       </p>
 
-                      <h3 className="text-2xl font-semibold">{meal.title}</h3>
+                      <h3 className="break-words text-lg font-semibold md:text-2xl">{meal.title}</h3>
 
                       {item.notes && (
                         <p className="mt-1 text-sm text-slate-500">
@@ -299,7 +320,7 @@ export default function MealsPage() {
                       )}
                     </div>
 
-                    <div className="rounded-xl bg-white px-4 py-3 text-sm text-slate-600">
+                    <div className="rounded-xl bg-white px-2.5 py-1.5 text-sm text-slate-600 md:px-4 md:py-3">
                       {summary.average ? (
                         <>
                           <div className="font-semibold">
@@ -317,7 +338,7 @@ export default function MealsPage() {
                   </div>
 
                   {memberRating && !isRerating ? (
-                    <div className="rounded-xl bg-white p-4">
+                    <div className="rounded-xl bg-white p-2.5 md:p-4">
                       <p className="text-sm font-medium text-slate-500">
                         Your last rating
                       </p>
@@ -326,15 +347,7 @@ export default function MealsPage() {
                         {'⭐'.repeat(memberRating)} {memberRating}/5
                       </p>
 
-                      <p className="mt-2 text-sm text-slate-500">
-                        Happy with this rating, or want to change it?
-                      </p>
-
-                      <div className="mt-3 flex flex-wrap gap-3">
-                        <button className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800">
-                          👍 Keep this rating
-                        </button>
-
+                      <div className="mt-2 flex flex-wrap gap-2 md:mt-3">
                         <button
                           onClick={() =>
                             setReratingMealIds((current) => [
@@ -342,9 +355,9 @@ export default function MealsPage() {
                               meal.id,
                             ])
                           }
-                          className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-semibold text-orange-800"
+                          className="min-h-11 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-800 md:px-4 md:py-3"
                         >
-                          👎 Re-rate this meal
+                          Change rating
                         </button>
                       </div>
                     </div>
@@ -354,14 +367,16 @@ export default function MealsPage() {
                         {memberRating ? 'Choose a new rating' : 'How was this meal?'}
                       </p>
 
-                      <div className="flex flex-wrap gap-2">
+                      <div className="grid grid-cols-5 gap-1 md:flex md:flex-wrap md:gap-2">
                         {[1, 2, 3, 4, 5].map((rating) => (
                           <button
                             key={rating}
+                            type="button" aria-label={`Rate ${meal.title} ${rating} out of 5`}
                             onClick={() => rateMeal(meal.id, rating)}
-                            className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-lg transition hover:bg-yellow-50"
+                            className="min-h-11 min-w-0 rounded-lg border border-slate-200 bg-white px-1 text-sm font-semibold transition hover:bg-yellow-50 md:rounded-xl md:px-4 md:py-3 md:text-lg"
                           >
-                            {'⭐'.repeat(rating)}
+                            <span className="md:hidden">{rating}<span aria-hidden="true">★</span></span>
+                            <span className="hidden md:inline">{'⭐'.repeat(rating)}</span>
                           </button>
                         ))}
                       </div>
@@ -373,8 +388,8 @@ export default function MealsPage() {
           </div>
         </section>
 
-        <section className="mt-6 grid gap-6 md:grid-cols-2">
-          <div className="rounded-3xl bg-white p-6 shadow-sm">
+        <section data-mobile-hidden={mobileSection !== 'ratings'} className="grid gap-3 md:mt-6 md:grid-cols-2 md:gap-6">
+          <div className="rounded-2xl bg-white p-3 shadow-sm md:rounded-3xl md:p-6">
             <h2 className="mb-2 text-2xl font-semibold">⭐ Family Favourites</h2>
 
             <p className="mb-5 text-sm text-slate-500">
@@ -403,7 +418,7 @@ export default function MealsPage() {
             )}
           </div>
 
-          <div className="rounded-3xl bg-white p-6 shadow-sm">
+          <div className="rounded-2xl bg-white p-3 shadow-sm md:rounded-3xl md:p-6">
             <h2 className="mb-2 text-2xl font-semibold">⚠️ Needs Review</h2>
 
             <p className="mb-5 text-sm text-slate-500">

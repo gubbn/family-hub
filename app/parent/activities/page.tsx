@@ -5,6 +5,8 @@ import { supabase } from '../../../lib/supabaseClient'
 import NavBar from '../../../components/NavBar'
 import ParentGate from '../../../components/ParentGate'
 import ParentBackButton from '../../../components/ParentBackButton'
+import MobileSections from '@/components/MobileSections'
+import MobileDisclosure from '@/components/MobileDisclosure'
 
 type Activity = {
   id: string
@@ -21,6 +23,7 @@ export default function ParentActivitiesPage() {
   const [locationType, setLocationType] = useState('anywhere')
   const [activityType, setActivityType] = useState('solo')
   const [status, setStatus] = useState('')
+  const [mobileSection, setMobileSection] = useState<'manage' | 'add'>('manage')
 
   async function loadActivities() {
     const { data, error } = await supabase
@@ -126,13 +129,15 @@ export default function ParentActivitiesPage() {
         </h1>
 
         <ParentGate>
+          <MobileSections label="Activity tools" selected={mobileSection} onSelect={setMobileSection}
+            sections={[{ id: 'manage', label: 'Activities' }, { id: 'add', label: 'Add an activity' }]} />
           {status && (
             <section className="mb-6 rounded-2xl bg-white p-4 text-sm text-slate-500 shadow-sm">
               {status}
             </section>
           )}
 
-          <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
+          <section data-mobile-hidden={mobileSection !== 'add'} className="rounded-2xl bg-white p-4 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
             <h2 className="mb-5 text-2xl font-semibold">
               Add Activity
             </h2>
@@ -185,17 +190,17 @@ export default function ParentActivitiesPage() {
             </div>
           </section>
 
-          <section className="rounded-3xl bg-white p-6 shadow-sm">
+          <section data-mobile-hidden={mobileSection !== 'manage'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
             <h2 className="mb-5 text-2xl font-semibold">
               Existing Activities
             </h2>
 
-            <div className="space-y-3">
+            <div className="space-y-2 md:space-y-3">
               {activities.map((activity) => (
-                <div
-                  key={activity.id}
-                  className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[1fr_150px_150px_150px_auto]"
+                <MobileDisclosure key={activity.id} summary={activity.title}
+                  className="rounded-xl border border-slate-200 bg-slate-50 md:rounded-2xl"
                 >
+                  <div className="grid gap-2 p-3 md:grid-cols-2 md:gap-3 md:p-4 lg:grid-cols-[minmax(0,1fr)_135px_135px_135px_auto]">
                   <input
                     value={activity.title}
                     onChange={(event) =>
@@ -203,7 +208,7 @@ export default function ParentActivitiesPage() {
                         title: event.target.value,
                       })
                     }
-                    className="rounded-xl border border-slate-200 bg-white p-3"
+                    aria-label="Activity title" className="min-w-0 rounded-xl border border-slate-200 bg-white p-3"
                   />
 
                   <select
@@ -253,7 +258,8 @@ export default function ParentActivitiesPage() {
                   >
                     Delete
                   </button>
-                </div>
+                  </div>
+                </MobileDisclosure>
               ))}
             </div>
           </section>

@@ -5,6 +5,8 @@ import { supabase } from '../../../lib/supabaseClient'
 import NavBar from '../../../components/NavBar'
 import ParentGate from '../../../components/ParentGate'
 import ParentBackButton from '../../../components/ParentBackButton'
+import MobileSections from '@/components/MobileSections'
+import MobileDisclosure from '@/components/MobileDisclosure'
 import { useHousehold } from '@/components/AuthProvider'
 const emojiOptions = [
   '🙂',
@@ -48,6 +50,7 @@ export default function ParentFamilyPage() {
   const [newRole, setNewRole] = useState('child')
   const [newPetIsDog, setNewPetIsDog] = useState(false)
   const [status, setStatus] = useState('')
+  const [mobileSection, setMobileSection] = useState<'profiles' | 'add'>('profiles')
   const [confirmRemoval, setConfirmRemoval] = useState<string | null>(null)
   const [savingProfile, setSavingProfile] = useState(false)
 
@@ -156,13 +159,15 @@ export default function ParentFamilyPage() {
         </h1>
 
         <ParentGate>
+          <MobileSections label="Family tools" selected={mobileSection} onSelect={setMobileSection}
+            sections={[{ id: 'profiles', label: 'Family profiles' }, { id: 'add', label: 'Add a profile' }]} />
           {status && (
             <section role="status" className="mb-6 rounded-2xl bg-white p-4 text-sm text-slate-700 shadow-sm">
               {status}
             </section>
           )}
 
-          <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
+          <section data-mobile-hidden={mobileSection !== 'add'} className="rounded-2xl bg-white p-4 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
             <h2 className="mb-5 text-2xl font-semibold">
               Add Family Member
             </h2>
@@ -235,17 +240,17 @@ export default function ParentFamilyPage() {
             </button>
           </section>
 
-          <section className="rounded-3xl bg-white p-6 shadow-sm">
+          <section data-mobile-hidden={mobileSection !== 'profiles'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
             <h2 className="mb-5 text-2xl font-semibold">
               Existing Family Members
             </h2>
 
-            <div className="space-y-4">
+            <div className="space-y-2 md:space-y-4">
               {familyMembers.map((member) => (
-                <div
-                  key={member.id}
-                  className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[1fr_100px_140px]"
+                <MobileDisclosure key={member.id} summary={`${member.avatar_emoji || '🙂'} ${member.name}${member.profile_state === 'paused' ? ' · Paused' : ''}`}
+                  className="rounded-xl border border-slate-200 bg-slate-50 md:rounded-2xl"
                 >
+                  <div className="grid grid-cols-2 gap-2 p-3 md:grid-cols-[minmax(0,1fr)_100px_140px] md:gap-3 md:p-4">
                   <input
                     key={member.name}
                     aria-label={`${member.name} name`}
@@ -255,7 +260,7 @@ export default function ParentFamilyPage() {
                       if (!name) event.target.value = member.name
                       else if (name !== member.name) void updateFamilyMember(member.id, { name })
                     }}
-                    className="rounded-xl border border-slate-200 bg-white p-3"
+                    className="col-span-2 min-w-0 rounded-xl border border-slate-200 bg-white p-3 md:col-span-1"
                   />
 
                   <select
@@ -265,7 +270,7 @@ export default function ParentFamilyPage() {
       avatar_emoji: event.target.value,
     })
   }
-  className="rounded-xl border border-slate-200 bg-white p-3"
+  aria-label={`${member.name} avatar`} className="min-w-0 rounded-xl border border-slate-200 bg-white p-3"
 >
   {emojiOptions.map((emoji) => (
     <option key={emoji} value={emoji}>
@@ -285,7 +290,7 @@ export default function ParentFamilyPage() {
                             : null,
                       })
                     }
-                    className="rounded-xl border border-slate-200 bg-white p-3"
+                    aria-label={`${member.name} role`} className="min-w-0 rounded-xl border border-slate-200 bg-white p-3"
                   >
                     <option value="parent">Parent</option>
                     <option value="child">Child</option>
@@ -293,7 +298,7 @@ export default function ParentFamilyPage() {
                   </select>
 
                   {member.role === 'pet' && (
-                    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 md:col-start-3">
+                    <label className="col-span-2 flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 md:col-span-1 md:col-start-3">
                       <input
                         type="checkbox"
                         checked={member.pet_type === 'dog'}
@@ -309,7 +314,7 @@ export default function ParentFamilyPage() {
                       </span>
                     </label>
                   )}
-                  <div className="flex flex-wrap items-center gap-3 md:col-span-3">
+                  <div className="col-span-2 flex flex-wrap items-center gap-2 md:col-span-3 md:gap-3">
                     {member.profile_state === 'paused' && <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-900">Paused</span>}
                     {confirmRemoval === member.id ? (
                       <>
@@ -330,7 +335,8 @@ export default function ParentFamilyPage() {
                       </>
                     )}
                   </div>
-                </div>
+                  </div>
+                </MobileDisclosure>
               ))}
             </div>
           </section>

@@ -36,6 +36,7 @@ export default function ShoppingPage() {
   const [mealPlan, setMealPlan] = useState<MealPlanItem[]>([])
   const [manualItems, setManualItems] = useState<ShoppingItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [categoryFilter, setCategoryFilter] = useState('')
 
   const loadShoppingList = useCallback(async () => {
     if (!householdId) {
@@ -144,16 +145,16 @@ export default function ShoppingPage() {
       <div className="mx-auto max-w-5xl">
         <NavBar />
 
-        <h1 className="mb-6 text-5xl font-bold tracking-tight">
+        <h1 className="mb-3 text-5xl font-bold tracking-tight md:mb-6">
           Shopping List
         </h1>
 
-        <section className="rounded-3xl bg-white p-6 shadow-sm">
-          <h2 className="mb-2 text-2xl font-semibold">
+        <section className="rounded-2xl bg-white p-3 shadow-sm md:rounded-3xl md:p-6">
+          <h2 className="mb-2 hidden text-2xl font-semibold md:block">
             This Week&apos;s Shopping List
           </h2>
 
-          <p className="mb-6 text-sm text-slate-500">
+          <p className="mb-6 hidden text-sm text-slate-500 md:block">
             Meal ingredients and extras added directly by a parent.
           </p>
 
@@ -169,15 +170,24 @@ export default function ShoppingPage() {
             </p>
           )}
 
-          {!loading && ingredientsByCategory.length > 0 && (
-            <div className="grid gap-4 md:grid-cols-2">
+          {!loading && ingredientsByCategory.length > 0 && (<>
+            <label className="mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700 md:hidden">
+              Category
+              <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}
+                className="min-h-11 min-w-0 grow rounded-xl border border-slate-300 bg-white px-3 text-base font-medium">
+                <option value="">All categories</option>
+                {ingredientsByCategory.map(({ category }) => <option key={category}>{category}</option>)}
+              </select>
+            </label>
+            <div className="grid gap-2 md:grid-cols-2 md:gap-4">
               {ingredientsByCategory.map((group) => (
                 <div
                   key={group.category}
-                  className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
+                  data-mobile-hidden={!!categoryFilter && categoryFilter !== group.category}
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-3 md:rounded-2xl md:p-5"
                 >
-                  <h3 className="text-xl font-semibold">{group.category}</h3>
-                  <ul className="mt-3 list-disc space-y-1 pl-6 text-slate-700">
+                  <h3 className="text-lg font-semibold md:text-xl">{group.category}</h3>
+                  <ul className="mt-1 list-disc space-y-1 break-words pl-5 text-slate-700 md:mt-3 md:pl-6">
                     {group.items.map((ingredient) => (
                       <li key={ingredient.item}>
                         {ingredient.item}
@@ -190,7 +200,7 @@ export default function ShoppingPage() {
                 </div>
               ))}
             </div>
-          )}
+          </>)}
         </section>
       </div>
     </main>

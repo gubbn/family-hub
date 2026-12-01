@@ -5,6 +5,7 @@ import { supabase } from '../../../lib/supabaseClient'
 import NavBar from '../../../components/NavBar'
 import ParentGate from '../../../components/ParentGate'
 import ParentBackButton from '../../../components/ParentBackButton'
+import MobileSections from '@/components/MobileSections'
 import { useHousehold } from '../../../components/AuthProvider'
 
 type Routine = {
@@ -42,6 +43,7 @@ export default function ParentRoutinesPage() {
   const [newStepAssignee, setNewStepAssignee] = useState('')
   const [addingRoutine, setAddingRoutine] = useState(false)
   const [status, setStatus] = useState('')
+  const [mobileSection, setMobileSection] = useState<'steps' | 'add' | 'new'>('steps')
 
   const loadData = useCallback(async () => {
     if (!householdId) return
@@ -284,13 +286,15 @@ export default function ParentRoutinesPage() {
         </h1>
 
         <ParentGate>
+          <MobileSections label="Routine tools" selected={mobileSection} onSelect={setMobileSection}
+            sections={[{ id: 'steps', label: 'Routine steps' }, { id: 'add', label: 'Add a step' }, { id: 'new', label: 'New routine' }]} />
           {status && (
             <section className="mb-6 rounded-2xl bg-white p-4 text-sm text-slate-500 shadow-sm">
               {status}
             </section>
           )}
 
-          <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
+          <section data-mobile-hidden={mobileSection !== 'new'} className="rounded-2xl bg-white p-4 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
             <h2 className="mb-2 text-2xl font-semibold">
               Create a Routine
             </h2>
@@ -329,7 +333,7 @@ export default function ParentRoutinesPage() {
             </div>
           </section>
 
-          <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
+          <section data-mobile-hidden={mobileSection !== 'add'} className="rounded-2xl bg-white p-4 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
             <h2 className="mb-2 text-2xl font-semibold">
               Add Routine Step
             </h2>
@@ -397,13 +401,21 @@ export default function ParentRoutinesPage() {
             </div>
           </section>
 
-          <section className="rounded-3xl bg-white p-6 shadow-sm">
-            <h2 className="mb-5 text-2xl font-semibold">
+          <section data-mobile-hidden={mobileSection !== 'steps'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
+            <h2 className="mb-3 text-2xl font-semibold md:mb-5">
               Existing Routine Steps
             </h2>
 
-            <div className="overflow-x-auto rounded-2xl bg-slate-50 p-3">
-              <div className="grid min-w-[900px] grid-cols-3 gap-3">
+            {routines.length > 1 && <label className="mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700 md:hidden">
+              Show routine
+              <select value={selectedRoutine || routines[0].id} onChange={(event) => setSelectedRoutine(event.target.value)}
+                className="min-h-11 min-w-0 grow rounded-xl border border-slate-300 bg-white px-3 text-base">
+                {routines.map((routine) => <option key={routine.id} value={routine.id}>{routine.title}</option>)}
+              </select>
+            </label>}
+            {!routines.length && <p className="text-sm text-slate-600">Create a routine to add steps.</p>}
+            <div className="rounded-2xl md:bg-slate-50 md:p-3">
+              <div className="grid gap-2 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
                 {routines.map((routine) => {
                   const routineSteps = steps
                     .filter((step) => step.routine_id === routine.id)
@@ -411,10 +423,10 @@ export default function ParentRoutinesPage() {
 
                   return (
                     <section
-                      key={routine.id}
-                      className="min-h-[400px] rounded-2xl border border-slate-200 bg-white p-4"
+                      key={routine.id} data-mobile-hidden={routine.id !== (selectedRoutine || routines[0]?.id)}
+                      className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 md:rounded-2xl md:p-4"
                     >
-                      <h3 className="mb-4 text-center text-lg font-bold">
+                      <h3 className="mb-3 break-words text-lg font-bold md:text-center">
                         {routine.title}
                       </h3>
 
@@ -471,7 +483,7 @@ export default function ParentRoutinesPage() {
                                   moveStep(step, routineSteps[index - 1])
                                 }
                                 disabled={index === 0}
-                                className="rounded-lg border border-slate-200 px-2 py-2 text-xs text-slate-600 disabled:opacity-30"
+                                aria-label={`Move ${step.title} up`} className="min-h-11 rounded-lg border border-slate-200 px-2 py-2 text-sm text-slate-600 disabled:opacity-30"
                               >
                                 ↑
                               </button>
@@ -481,14 +493,14 @@ export default function ParentRoutinesPage() {
                                   moveStep(step, routineSteps[index + 1])
                                 }
                                 disabled={index === routineSteps.length - 1}
-                                className="rounded-lg border border-slate-200 px-2 py-2 text-xs text-slate-600 disabled:opacity-30"
+                                aria-label={`Move ${step.title} down`} className="min-h-11 rounded-lg border border-slate-200 px-2 py-2 text-sm text-slate-600 disabled:opacity-30"
                               >
                                 ↓
                               </button>
 
                               <button
                                 onClick={() => deleteRoutineStep(step.id)}
-                                className="rounded-lg border border-red-200 px-2 py-2 text-xs text-red-600 hover:bg-red-50"
+                                className="min-h-11 rounded-lg border border-red-200 px-2 py-2 text-sm text-red-700 hover:bg-red-50"
                               >
                                 Delete
                               </button>

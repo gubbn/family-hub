@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useHousehold } from '../../../components/AuthProvider'
 import NavBar from '../../../components/NavBar'
 import ParentBackButton from '../../../components/ParentBackButton'
+import MobileSections from '@/components/MobileSections'
 import ParentGate from '../../../components/ParentGate'
 import { supabase } from '../../../lib/supabaseClient'
 
@@ -38,6 +39,7 @@ export default function ParentRewardsPage() {
   const [emoji, setEmoji] = useState('🎁')
   const [pointsCost, setPointsCost] = useState('20')
   const [status, setStatus] = useState('')
+  const [mobileSection, setMobileSection] = useState<'approvals' | 'rewards' | 'history'>('approvals')
   const [loading, setLoading] = useState(true)
 
   const loadData = useCallback(async () => {
@@ -161,6 +163,8 @@ export default function ParentRewardsPage() {
         <h1 className="mb-6 text-4xl font-bold tracking-tight">Rewards</h1>
 
         <ParentGate>
+          <MobileSections label="Reward tools" selected={mobileSection} onSelect={setMobileSection}
+            sections={[{ id: 'approvals', label: 'Approvals' }, { id: 'rewards', label: 'Rewards' }, { id: 'history', label: 'History' }]} />
           <div className="space-y-6">
             {status && (
               <p role="status" className="rounded-2xl bg-blue-50 p-4 text-blue-800">
@@ -168,7 +172,7 @@ export default function ParentRewardsPage() {
               </p>
             )}
 
-            <section className="rounded-3xl bg-white p-6 shadow-sm">
+            <section data-mobile-hidden={mobileSection !== 'approvals'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
               <h2 className="text-2xl font-semibold">Waiting for approval</h2>
               {loading ? (
                 <p className="mt-4 text-slate-500">Loading requests...</p>
@@ -221,7 +225,7 @@ export default function ParentRewardsPage() {
               )}
             </section>
 
-            <section className="rounded-3xl bg-white p-6 shadow-sm">
+            <section data-mobile-hidden={mobileSection !== 'rewards'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
               <h2 className="text-2xl font-semibold">Create a reward</h2>
               <div className="mt-5 grid gap-3 sm:grid-cols-[90px_1fr_150px]">
                 <input
@@ -263,7 +267,7 @@ export default function ParentRewardsPage() {
               </button>
             </section>
 
-            <section className="rounded-3xl bg-white p-6 shadow-sm">
+            <section data-mobile-hidden={mobileSection !== 'rewards'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
               <h2 className="text-2xl font-semibold">Your rewards</h2>
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 {rewards.map((reward) => (
@@ -286,7 +290,7 @@ export default function ParentRewardsPage() {
               </div>
             </section>
 
-            <section className="rounded-3xl bg-white p-6 shadow-sm">
+            <section data-mobile-hidden={mobileSection !== 'history'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
               <h2 className="text-2xl font-semibold">Redemption history</h2>
               <p className="mt-2 text-slate-600">
                 A permanent record of rewards approved and points spent.

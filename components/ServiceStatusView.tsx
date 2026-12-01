@@ -59,14 +59,14 @@ export default function ServiceStatusView() {
         : 'A Family Hub service has an issue'
 
   return (
-    <main className="min-h-screen bg-slate-100 px-4 py-8 text-slate-900 sm:py-12">
+    <main className="min-h-screen bg-slate-100 px-4 py-4 text-slate-900 sm:py-12">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-6 flex items-center justify-between gap-4">
+        <div className="mb-3 flex items-center justify-between gap-3 sm:mb-6">
           <Link
             href="/"
             className="font-semibold text-teal-700 hover:text-teal-900"
           >
-            ← Family Hub
+            Family Hub
           </Link>
           <button
             type="button"
@@ -78,7 +78,7 @@ export default function ServiceStatusView() {
         </div>
 
         <section className="overflow-hidden rounded-3xl bg-white shadow-sm">
-          <div className="border-b border-slate-200 px-6 py-8 sm:px-8">
+          <div className="border-b border-slate-200 p-4 sm:p-8">
             <p className="mb-2 text-sm font-bold uppercase tracking-wider text-teal-700">
               Service status
             </p>
@@ -91,7 +91,7 @@ export default function ServiceStatusView() {
             </p>
           </div>
 
-          <div className="space-y-4 p-6 sm:p-8">
+          <div className="space-y-3 p-4 sm:space-y-4 sm:p-8">
             {error ? (
               <div
                 role="alert"

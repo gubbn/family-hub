@@ -1,5 +1,7 @@
 'use client'
 
+import MobileSections from '@/components/MobileSections'
+
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { updateCompletionStreak } from '@/lib/streaks'
@@ -42,6 +44,7 @@ export default function RoutineSection({
   selectedMemberRole,
   resetKey = 0,
 }: Props) {
+  const [mobileRoutine, setMobileRoutine] = useState('')
   const { householdId } = useHousehold()
   const [steps, setSteps] = useState<RoutineStep[]>([])
   const [completed, setCompleted] = useState<string[]>([])
@@ -216,8 +219,15 @@ export default function RoutineSection({
     return acc
   }, {} as Record<string, { timeOfDay: string; steps: RoutineStep[] }>)
 
+  const groups = Object.entries(grouped).sort((a, b) => {
+    const aIndex = routineOrder.indexOf(a[1].timeOfDay)
+    const bIndex = routineOrder.indexOf(b[1].timeOfDay)
+    return (aIndex === -1 ? 99 : aIndex) - (bIndex === -1 ? 99 : bIndex)
+  })
+  const activeRoutine = groups.some(([name]) => name === mobileRoutine) ? mobileRoutine : groups[0]?.[0]
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 md:space-y-6">
       {loading && (
         <p className="text-slate-500">
           Loading routines...
@@ -236,16 +246,13 @@ export default function RoutineSection({
         </p>
       )}
 
-      {Object.entries(grouped)
-        .sort((a, b) => {
-          const aIndex = routineOrder.indexOf(a[1].timeOfDay)
-          const bIndex = routineOrder.indexOf(b[1].timeOfDay)
+      {groups.length > 1 && activeRoutine && <MobileSections label="Routine groups" sections={groups.map(([name]) => ({ id: name, label: name }))}
+        selected={activeRoutine} onSelect={setMobileRoutine} />}
 
-          return (aIndex === -1 ? 99 : aIndex) - (bIndex === -1 ? 99 : bIndex)
-        })
+      {groups
         .map(([routineName, routineData]) => (
-          <div key={routineName}>
-            <h3 className="mb-3 text-xl font-semibold">
+          <div key={routineName} data-mobile-hidden={activeRoutine !== routineName}>
+            <h3 className="mb-2 text-lg font-semibold md:mb-3 md:text-xl">
               {routineName}
             </h3>
 
@@ -258,12 +265,12 @@ export default function RoutineSection({
                     key={step.id}
                     type="button"
                     onClick={() => toggleRoutineStep(step.id)}
-                    className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left text-lg transition hover:bg-slate-50"
+                    className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3 text-left text-base transition hover:bg-slate-50 md:rounded-2xl md:p-4 md:text-lg"
                   >
-                    <span>⬜ {step.title}</span>
+                    <span className="min-w-0 break-words">⬜ {step.title}</span>
 
                     {streak?.streak_count > 0 && (
-                      <span className="rounded-full bg-orange-100 px-3 py-1 text-sm font-semibold text-orange-700">
+                      <span className="shrink-0 rounded-full bg-orange-100 px-2 py-1 text-sm font-semibold text-orange-700 md:px-3">
                         🔥 {streak.streak_count}
                       </span>
                     )}

@@ -3,24 +3,14 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useHousehold } from './AuthProvider'
-
-const links = [
-  { href: '/', label: 'Dashboard', emoji: '🏠' },
-  { href: '/routines', label: 'Routine', emoji: '🌅' },
-  { href: '/chores', label: 'Chores', emoji: '🧹' },
-  { href: '/bored', label: 'Bored', emoji: '🎲' },
-  { href: '/schedule', label: 'Our Day', emoji: '📅' },
-  { href: '/meals', label: 'Meals', emoji: '🍽️' },
-  { href: '/rewards', label: 'Rewards', emoji: '🎁' },
-  { href: '/parent', label: 'Parent', emoji: '🔐' },
-]
+import { hubLinks, isHubLinkActive } from '@/lib/navigation'
 
 export default function NavBar() {
   const pathname = usePathname()
   const { householdName, signOut } = useHousehold()
 
   return (
-    <header className="relative left-1/2 mb-6 w-screen -translate-x-1/2">
+    <header className="relative left-1/2 mb-6 hidden w-screen -translate-x-1/2 md:block">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mb-3 flex min-h-10 items-center justify-between gap-3">
           <p className="truncate font-semibold text-slate-700">
@@ -38,8 +28,8 @@ export default function NavBar() {
           aria-label="Main navigation"
           className="grid grid-cols-4 gap-2 lg:grid-cols-8"
         >
-          {links.map((link) => {
-            const active = pathname === link.href
+          {hubLinks.map((link) => {
+            const active = isHubLinkActive(pathname, link.href)
 
             return (
               <Link

@@ -5,6 +5,8 @@ import { supabase } from '../../../lib/supabaseClient'
 import NavBar from '../../../components/NavBar'
 import ParentGate from '../../../components/ParentGate'
 import ParentBackButton from '../../../components/ParentBackButton'
+import MobileSections from '@/components/MobileSections'
+import MobileDisclosure from '@/components/MobileDisclosure'
 
 type FamilyMember = {
   id: string
@@ -36,6 +38,7 @@ export default function ParentChoresPage() {
   const [newSharedCompletion, setNewSharedCompletion] = useState(false)
   const [selectedMembers, setSelectedMembers] = useState<string[]>([])
   const [status, setStatus] = useState('')
+  const [mobileSection, setMobileSection] = useState<'manage' | 'add'>('manage')
 
   async function loadData() {
     const { data: membersData } = await supabase
@@ -227,13 +230,15 @@ export default function ParentChoresPage() {
         </h1>
 
         <ParentGate>
+          <MobileSections label="Chore tools" selected={mobileSection} onSelect={setMobileSection}
+            sections={[{ id: 'manage', label: 'Manage chores' }, { id: 'add', label: 'Add a chore' }]} />
           {status && (
             <section className="mb-6 rounded-2xl bg-white p-4 text-sm text-slate-500 shadow-sm">
               {status}
             </section>
           )}
 
-          <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
+          <section data-mobile-hidden={mobileSection !== 'add'} className="rounded-2xl bg-white p-4 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
             <h2 className="mb-2 text-2xl font-semibold">
               Add Chore
             </h2>
@@ -325,18 +330,18 @@ export default function ParentChoresPage() {
             </div>
           </section>
 
-          <section className="rounded-3xl bg-white p-6 shadow-sm">
+          <section data-mobile-hidden={mobileSection !== 'manage'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
             <h2 className="mb-5 text-2xl font-semibold">
               Existing Chores
             </h2>
 
-            <div className="space-y-4">
+            <div className="space-y-2 md:space-y-4">
               {chores.map((chore) => (
-                <div
-                  key={chore.id}
-                  className="rounded-2xl border border-slate-200 bg-slate-50 p-4"
+                <MobileDisclosure key={chore.id} summary={chore.title}
+                  className="rounded-xl border border-slate-200 bg-slate-50 md:rounded-2xl"
                 >
-                  <div className="mb-4 grid gap-3 md:grid-cols-[1fr_150px_160px_160px_auto]">
+                  <div className="p-3 md:p-4">
+                  <div className="mb-3 grid gap-2 md:mb-4 md:grid-cols-2 md:gap-3 lg:grid-cols-[minmax(0,1fr)_130px_140px_130px_auto]">
                     <input
                       value={chore.title}
                       onChange={(event) =>
@@ -344,7 +349,7 @@ export default function ParentChoresPage() {
                           title: event.target.value,
                         })
                       }
-                      className="rounded-xl border border-slate-200 bg-white p-3"
+                      aria-label="Chore title" className="min-w-0 rounded-xl border border-slate-200 bg-white p-3"
                     />
 
                     <label className="rounded-xl border border-slate-200 bg-white px-3 py-2">
@@ -372,7 +377,7 @@ export default function ParentChoresPage() {
                           frequency: event.target.value,
                         })
                       }
-                      className="rounded-xl border border-slate-200 bg-white p-3"
+                      aria-label={`Frequency for ${chore.title}`} className="min-w-0 rounded-xl border border-slate-200 bg-white p-3"
                     >
                       <option value="daily">Daily</option>
                       <option value="weekly">Weekly</option>
@@ -422,7 +427,8 @@ export default function ParentChoresPage() {
                       )
                     })}
                   </div>
-                </div>
+                  </div>
+                </MobileDisclosure>
               ))}
             </div>
           </section>

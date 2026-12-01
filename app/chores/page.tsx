@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import NavBar from '../../components/NavBar'
+import MobileMemberPicker from '@/components/MobileMemberPicker'
 import { calculatePointBalances } from '../../lib/points'
 
 type FamilyMember = {
@@ -288,14 +289,16 @@ export default function ChoresPage() {
       <div className="mx-auto max-w-6xl">
         <NavBar />
 
-        <h1 className="mb-6 text-5xl font-bold tracking-tight">Chores</h1>
+        <h1 className="mb-3 text-5xl font-bold tracking-tight md:mb-6">Chores</h1>
 
-        <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 text-2xl font-semibold">
+        <section className="mb-3 rounded-2xl bg-white p-3 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
+          <MobileMemberPicker label="Doing chores" members={familyMembers} selected={selectedMember} onSelect={setSelectedMember} />
+          {selectedMember && <p className="mt-1.5 text-sm font-medium text-blue-700 md:hidden">{points[selectedMember] || 0} points available</p>}
+          <h2 className="mb-5 hidden text-2xl font-semibold md:block">
             Who&apos;s doing chores?
           </h2>
 
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="hidden gap-4 md:grid md:grid-cols-4">
             {familyMembers.map((member) => (
               <button
                 key={member.id}
@@ -324,23 +327,16 @@ export default function ChoresPage() {
           </div>
         </section>
 
-        <section className="mb-6 rounded-3xl bg-white p-4 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-500">
-              Need to reset today&apos;s chores for this person?
-            </p>
-
+        <section className="rounded-2xl bg-white p-3 shadow-sm md:rounded-3xl md:p-6">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 md:mb-5">
+            <h2 className="text-xl font-semibold md:text-3xl">Due Chores</h2>
             <button
-              onClick={resetTodayChores}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
+              type="button" onClick={resetTodayChores} disabled={!selectedMember}
+              className="min-h-11 rounded-xl px-2 text-sm font-medium text-slate-600 underline underline-offset-2 hover:bg-slate-50 disabled:opacity-50"
             >
-              Reset their chores
+              Reset today&apos;s chores
             </button>
           </div>
-        </section>
-
-        <section className="rounded-3xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 text-3xl font-semibold">Due Chores</h2>
 
           {loading && <p className="text-slate-500">Loading chores...</p>}
 
@@ -350,7 +346,7 @@ export default function ChoresPage() {
             </p>
           )}
 
-          <div className="space-y-3">
+          <div className="space-y-2 md:space-y-3">
             {dueChores.map((chore) => {
               const complete = isChoreComplete(chore)
 
@@ -358,19 +354,19 @@ export default function ChoresPage() {
                 <button
                   key={chore.id}
                   onClick={() => completeChore(chore)}
-                  className={`flex w-full items-center justify-between rounded-2xl border p-5 text-left transition-all ${
+                  className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition-all md:rounded-2xl md:p-5 ${
                     complete
                       ? 'border-green-300 bg-green-100'
                       : 'border-slate-200 bg-white hover:bg-slate-50'
                   }`}
                 >
-                  <div className="flex items-center gap-4">
-                    <div className="text-3xl">
+                  <div className="flex min-w-0 items-center gap-2 md:gap-4">
+                    <div className="shrink-0 text-xl md:text-3xl">
                       {complete ? '✅' : '⬜'}
                     </div>
 
-                    <div>
-                      <div className="text-xl font-medium">{chore.title}</div>
+                    <div className="min-w-0">
+                      <div className="break-words text-base font-medium md:text-xl">{chore.title}</div>
 
                       <div className="mt-1 flex flex-wrap gap-2 text-sm text-slate-500">
                         <span className="rounded-full bg-yellow-100 px-2 py-1 font-semibold text-yellow-800">

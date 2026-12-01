@@ -106,7 +106,7 @@ export default function ParentGate({ children }: Props) {
 
   if (loading) {
     return (
-      <section className="rounded-3xl bg-white p-6 shadow-sm">
+      <section className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
         <p className="text-sm text-slate-500">Checking Parent Zone access...</p>
       </section>
     )
@@ -117,8 +117,8 @@ export default function ParentGate({ children }: Props) {
   }
 
   return (
-    <section className="rounded-3xl bg-white p-6 shadow-sm">
-      <h2 className="mb-4 text-2xl font-semibold">Parent Zone</h2>
+    <section className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
+      <h2 className="mb-2 text-xl font-semibold md:mb-4 md:text-2xl">Unlock Parent Zone</h2>
 
       <p className="mb-4 text-sm text-slate-500">
         Enter your PIN to continue.
@@ -138,14 +138,14 @@ export default function ParentGate({ children }: Props) {
               handleUnlock()
             }
           }}
-          className="w-full rounded-2xl border border-slate-200 p-4 text-xl"
+          aria-label="Parent PIN" className="min-h-11 w-full rounded-xl border border-slate-300 px-3 md:rounded-2xl md:p-4 md:text-xl"
           placeholder="PIN"
         />
 
         <button
           type="button"
           onClick={handleUnlock}
-          className="w-full rounded-2xl bg-blue-600 px-6 py-4 text-xl font-semibold text-white hover:bg-blue-700"
+          className="min-h-11 w-full rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 md:rounded-2xl md:px-6 md:py-4 md:text-xl"
         >
           Unlock
         </button>

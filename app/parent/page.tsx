@@ -74,28 +74,28 @@ export default function ParentPage() {
       <div className="mx-auto max-w-6xl">
         <NavBar />
 
-        <h1 className="mb-6 text-4xl font-bold tracking-tight">
+        <h1 className="mb-3 text-4xl font-bold tracking-tight md:mb-6">
           Parent Zone
         </h1>
 
         <ParentGate>
           <>
-            <section className="grid gap-4 md:grid-cols-2">
+            <section aria-label="Parent tools" className="grid grid-cols-2 gap-2 md:gap-4">
               {parentCards.map((card) => (
                 <Link
                   key={card.href}
                   href={card.href}
-                  className="rounded-3xl bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="flex min-h-14 min-w-0 items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-sm transition hover:bg-blue-50 md:block md:rounded-3xl md:p-6 md:hover:-translate-y-0.5 md:hover:shadow-md"
                 >
-                  <div className="mb-3 text-5xl">
+                  <div aria-hidden="true" className="shrink-0 text-xl md:mb-3 md:text-5xl">
                     {card.emoji}
                   </div>
 
-                  <h2 className="mb-2 text-2xl font-semibold">
+                  <h2 className="min-w-0 text-sm font-semibold leading-tight md:mb-2 md:text-2xl">
                     {card.title}
                   </h2>
 
-                  <p className="text-sm text-slate-600">
+                  <p className="hidden text-sm text-slate-600 md:block">
                     {card.description}
                   </p>
                 </Link>

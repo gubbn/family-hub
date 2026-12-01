@@ -129,7 +129,7 @@ export default function ParentSettingsPage() {
         </h1>
 
         <ParentGate>
-          <section className="rounded-3xl bg-white p-6 shadow-sm">
+          <section className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
             <h2 className="mb-6 text-2xl font-semibold">
               Family Settings
             </h2>

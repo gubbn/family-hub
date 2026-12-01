@@ -6,6 +6,9 @@ import { getSetting } from '../../../lib/settings'
 import NavBar from '../../../components/NavBar'
 import ParentGate from '../../../components/ParentGate'
 import ParentBackButton from '../../../components/ParentBackButton'
+import MobileSections from '@/components/MobileSections'
+import { useCalendarClock } from '@/lib/useCalendarClock'
+import { weekday } from '@/supabase/functions/_shared/calendar'
 import { useHousehold } from '../../../components/AuthProvider'
 import {
   ingredientsForEditing,
@@ -75,6 +78,10 @@ function getCurrentWeekStart() {
 
 export default function ParentMealsPage() {
   const { householdId } = useHousehold()
+  const { today } = useCalendarClock()
+  const [mobileSection, setMobileSection] = useState<'plan' | 'add' | 'library' | 'generate'>('plan')
+  const [selectedDay, setSelectedDay] = useState<number | null>(null)
+  const planDay = selectedDay ?? weekday(today)
   const [meals, setMeals] = useState<Meal[]>([])
   const [mealPlan, setMealPlan] = useState<MealPlan[]>([])
   const [newMealTitle, setNewMealTitle] = useState('')
@@ -459,16 +466,18 @@ export default function ParentMealsPage() {
         </h1>
 
         <ParentGate>
-          <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
-            <div>
+          <MobileSections label="Meal planning tools" selected={mobileSection} onSelect={setMobileSection}
+            sections={[{ id: 'plan', label: 'Week plan' }, { id: 'add', label: 'Add a meal' }, { id: 'library', label: 'Edit meals' }, { id: 'generate', label: 'Generate menu' }]} />
+          <div className="grid gap-3 md:gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
+            <div className="min-w-0">
           {status && (
             <section className="mb-6 rounded-2xl bg-white p-4 text-sm text-slate-500 shadow-sm">
               {status}
             </section>
           )}
 
-          <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
-            <h2 className="mb-5 text-2xl font-semibold">Add New Meal</h2>
+          <section data-mobile-hidden={mobileSection !== 'add'} className="rounded-2xl bg-white p-4 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
+            <h2 className="mb-3 text-2xl font-semibold md:mb-5">Add New Meal</h2>
 
             <div className="grid gap-3">
               <div className="grid gap-3 md:grid-cols-[1fr_220px_auto]">
@@ -515,7 +524,7 @@ export default function ParentMealsPage() {
             </div>
           </section>
 
-          <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
+          <section data-mobile-hidden={mobileSection !== 'generate'} className="rounded-2xl bg-white p-4 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
             <h2 className="mb-2 text-2xl font-semibold">Generate Menu</h2>
 
             <p className="mb-4 text-sm text-slate-500">
@@ -581,8 +590,16 @@ export default function ParentMealsPage() {
             )}
           </section>
 
-          <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
-            <h2 className="mb-5 text-2xl font-semibold">Meals This Week</h2>
+          <section data-mobile-hidden={mobileSection !== 'plan'} className="rounded-2xl bg-white p-4 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
+            <h2 className="mb-3 text-2xl font-semibold md:mb-5">Meals This Week</h2>
+
+            <label className="mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700 md:hidden">
+              Plan for
+              <select value={planDay} onChange={(event) => setSelectedDay(Number(event.target.value))}
+                className="min-h-11 min-w-0 grow rounded-xl border border-slate-300 bg-white px-3 text-base">
+                {days.slice(1).map((day, index) => <option key={day} value={index + 1}>{day}</option>)}
+              </select>
+            </label>
 
             <div className="space-y-4">
               {days.slice(1).map((day, index) => {
@@ -591,17 +608,17 @@ export default function ParentMealsPage() {
 
                 return (
                   <div
-                    key={day}
+                    key={day} data-mobile-hidden={dayNumber !== planDay}
                     className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[160px_1fr_1fr]"
                   >
-                    <div className="text-xl font-semibold">{day}</div>
+                    <div className="hidden text-xl font-semibold md:block">{day}</div>
 
                     <select
                       value={plan?.meal_id || ''}
                       onChange={(event) =>
                         updateMealPlan(dayNumber, event.target.value)
                       }
-                      className="rounded-xl border border-slate-200 bg-white p-3"
+                      aria-label={`${day} meal`} className="min-w-0 rounded-xl border border-slate-200 bg-white p-3"
                     >
                       <option value="">No meal selected</option>
 
@@ -627,7 +644,7 @@ export default function ParentMealsPage() {
             </div>
           </section>
 
-          <section className="rounded-3xl bg-white p-6 shadow-sm">
+          <section data-mobile-hidden={mobileSection !== 'library'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
             <h2 className="mb-2 text-2xl font-semibold">Edit an Existing Meal</h2>
             <p className="mb-5 text-sm text-slate-500">
               Choose a meal, make all the changes you need, then save once.
@@ -773,7 +790,7 @@ export default function ParentMealsPage() {
           </section>
             </div>
 
-  <aside className="h-fit rounded-3xl bg-blue-50 p-5 text-blue-950 shadow-sm lg:sticky lg:top-6">
+  <aside data-mobile-hidden={mobileSection !== 'add' && mobileSection !== 'library'} className="h-fit rounded-2xl bg-blue-50 p-4 text-blue-950 shadow-sm md:rounded-3xl md:p-5 lg:sticky lg:top-6">
     <h2 className="mb-3 text-xl font-semibold">We&apos;ll sort the shopping</h2>
     <p className="text-sm leading-6 text-blue-900">
       Add ingredients naturally. Family Hub recognises everyday food and groups

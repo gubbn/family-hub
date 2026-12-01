@@ -344,7 +344,7 @@ export default function AdminPage() {
 
   if (accessLoading) {
     return (
-      <main className="min-h-screen bg-slate-100 p-6 text-slate-900">
+      <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6">
         <div className="mx-auto max-w-6xl">
           <p>Checking support access…</p>
         </div>
@@ -354,9 +354,9 @@ export default function AdminPage() {
 
   if (!permissions.approved) {
     return (
-      <main className="min-h-screen bg-slate-100 p-6 text-slate-900">
+      <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6">
         <div className="mx-auto max-w-3xl">
-          <section className="rounded-3xl bg-white p-8 shadow-sm">
+          <section className="rounded-2xl bg-white p-4 shadow-sm sm:rounded-3xl sm:p-8">
             <div className="mb-4 text-5xl">🔒</div>
             <h1 className="text-3xl font-bold">
               Support access isn&apos;t enabled
@@ -378,15 +378,15 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900">
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2 sm:mb-6 sm:gap-4">
           <div>
             <p className="text-sm font-bold uppercase tracking-widest text-violet-700">
               Approved users only
             </p>
-            <h1 className="text-4xl font-bold tracking-tight">Support portal</h1>
-            <p className="mt-2 max-w-3xl text-slate-600">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Support portal</h1>
+            <p className="mt-2 hidden max-w-3xl text-slate-600 sm:block">
               Manage family support requests and use the read-only household
               simulator when troubleshooting requires it.
             </p>
@@ -402,7 +402,7 @@ export default function AdminPage() {
 
         <nav
           aria-label="Support portal sections"
-          className="mb-6 grid gap-2 rounded-2xl bg-white p-2 shadow-sm sm:grid-cols-3"
+          className="mb-3 flex flex-wrap gap-1 rounded-2xl bg-white p-1 shadow-sm sm:mb-6 sm:gap-2 sm:p-2"
         >
           {[
             permissions.tickets
@@ -421,7 +421,7 @@ export default function AdminPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTool(item.id)}
-                className={`rounded-xl px-4 py-3 font-semibold transition ${
+                aria-pressed={activeTool === item.id} className={`min-h-11 flex-auto rounded-xl px-2 py-2 text-sm font-semibold transition sm:px-4 sm:py-3 sm:text-base ${
                   activeTool === item.id
                     ? 'bg-violet-700 text-white'
                     : 'text-slate-600 hover:bg-slate-100'
@@ -526,11 +526,11 @@ export default function AdminPage() {
               </button>
             </section>
 
-            <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
+            <section className="mb-3 rounded-2xl bg-white p-4 shadow-sm sm:mb-6 sm:rounded-3xl sm:p-6">
               <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
                 <div>
                   <p className="text-sm text-slate-500">Household</p>
-                  <h2 className="text-3xl font-bold">
+                  <h2 className="break-words text-xl font-bold sm:text-3xl">
                     {snapshot.household.name}
                   </h2>
                   <p className="mt-1 break-all font-mono text-xs text-slate-500">
@@ -538,7 +538,7 @@ export default function AdminPage() {
                   </p>
                 </div>
 
-                <label className="block min-w-64">
+                <label className="block min-w-0 sm:min-w-64">
                   <span className="mb-2 block text-sm font-semibold">
                     Simulate family member
                   </span>

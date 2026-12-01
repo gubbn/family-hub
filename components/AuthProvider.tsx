@@ -14,6 +14,7 @@ import { supabase } from '../lib/supabaseClient'
 import { stopCalendarPushOnSignOut } from '@/lib/calendarPush'
 import OnboardingWizard from './OnboardingWizard'
 import SupportForm from './SupportForm'
+import MobileNavigation from './MobileNavigation'
 
 type HouseholdMembership = {
   household_id: string
@@ -216,7 +217,10 @@ export default function AuthProvider({
 
   return (
     <AuthContext.Provider value={contextValue}>
-      {children}
+      <div className="contents" data-hub-shell>
+        {children}
+      </div>
+      {contextValue && <MobileNavigation householdName={contextValue.householdName} signOut={contextValue.signOut} />}
     </AuthContext.Provider>
   )
 }
@@ -332,8 +336,8 @@ function SignInScreen() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-slate-100 p-6 text-slate-900">
-      <section className="w-full max-w-lg rounded-3xl bg-white p-8 shadow-sm">
+    <main className="grid min-h-screen place-items-center bg-slate-100 p-4 text-slate-900 sm:p-6">
+      <section className="w-full max-w-lg rounded-2xl bg-white p-4 shadow-sm sm:rounded-3xl sm:p-8">
         <div className="mb-4 text-5xl">🏡</div>
         <h1 className="text-3xl font-bold">
           {mode === 'login' ? 'Welcome back' : 'Create your Family Hub'}
@@ -563,8 +567,8 @@ function HouseholdSetup({
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-slate-100 p-6 text-slate-900">
-      <section className="w-full max-w-xl rounded-3xl bg-white p-8 shadow-sm">
+    <main className="grid min-h-screen place-items-center bg-slate-100 p-4 text-slate-900 sm:p-6">
+      <section className="w-full max-w-xl rounded-2xl bg-white p-4 shadow-sm sm:rounded-3xl sm:p-8">
         <h1 className="text-3xl font-bold">Set up your family space</h1>
         <p className="mt-3 text-slate-600">
           Signed in as {user.email}. Your children will use profiles inside

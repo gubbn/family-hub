@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import NavBar from '../../components/NavBar'
+import MobileMemberPicker from '@/components/MobileMemberPicker'
 import { calculatePointBalances } from '../../lib/points'
 import { supabase } from '../../lib/supabaseClient'
 
@@ -130,19 +131,21 @@ export default function RewardsPage() {
       <div className="mx-auto max-w-6xl">
         <NavBar />
 
-        <div className="mb-6">
+        <div className="mb-3 md:mb-6">
           <h1 className="text-4xl font-bold tracking-tight">Rewards Shop</h1>
-          <p className="mt-2 text-slate-600">
+          <p className="mt-2 hidden text-slate-600 md:block">
             Save points from chores, choose a reward, then ask a parent to
             approve it.
           </p>
         </div>
 
-        <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-2xl font-semibold">
+        <section className="mb-3 rounded-2xl bg-white p-3 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
+          <MobileMemberPicker label="Choosing rewards" members={members} selected={selectedMember} onSelect={setSelectedMember} />
+          {selectedMember && <p className="mt-1.5 text-sm font-medium text-purple-700 md:hidden">⭐ {selectedBalance} points available</p>}
+          <h2 className="mb-4 hidden text-2xl font-semibold md:block">
             Who is choosing a reward?
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="hidden gap-3 md:grid md:grid-cols-2 lg:grid-cols-4">
             {members.map((member) => (
               <button
                 type="button"
@@ -181,7 +184,7 @@ export default function RewardsPage() {
             </p>
           </section>
         ) : (
-          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <section className="grid gap-2 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
             {rewards.map((reward) => {
               const pending = requests.some(
                 (request) =>
@@ -194,13 +197,13 @@ export default function RewardsPage() {
               return (
                 <article
                   key={reward.id}
-                  className="flex h-full flex-col rounded-3xl bg-white p-6 shadow-sm"
+                  className="flex h-full flex-col rounded-2xl bg-white p-3 shadow-sm md:rounded-3xl md:p-6"
                 >
-                  <div className="flex h-14 items-center text-5xl">
+                  <div className="flex items-center text-3xl md:h-14 md:text-5xl">
                     {reward.emoji}
                   </div>
-                  <div className="mt-4 flex-1">
-                    <h2 className="text-2xl font-semibold leading-tight">
+                  <div className="mt-2 flex-1 md:mt-4">
+                    <h2 className="break-words text-lg font-semibold leading-tight md:text-2xl">
                       {reward.name}
                     </h2>
                     {reward.description && (

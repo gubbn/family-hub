@@ -298,8 +298,8 @@ export default function OnboardingWizard({
 
   return (
     <main className="grid min-h-screen place-items-center bg-slate-100 p-4 text-slate-900">
-      <section className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-sm sm:p-8">
-        <div className="mb-6 flex items-center justify-between gap-4">
+      <section className="w-full max-w-2xl rounded-2xl bg-white p-4 shadow-sm sm:rounded-3xl sm:p-8">
+        <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6 sm:gap-4">
           <div>
             <p className="text-sm font-medium text-blue-600">
               Setting up {householdName}
@@ -319,19 +319,19 @@ export default function OnboardingWizard({
 
         {step === 0 && (
           <div className="text-center">
-            <div className="text-7xl" aria-hidden="true">
+            <div className="text-4xl sm:text-7xl" aria-hidden="true">
               👋
             </div>
-            <h1 className="mt-5 text-4xl font-bold tracking-tight">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight sm:mt-5 sm:text-4xl">
               Hello! Welcome to your Family Hub
             </h1>
-            <p className="mx-auto mt-4 max-w-xl text-lg text-slate-600">
+            <p className="mx-auto mt-3 max-w-xl text-base text-slate-600 sm:mt-4 sm:text-lg">
               Family life is busy. Your hub is here to take some of the stress
               out of everyday family admin and turn the things that need doing
               into something everyone can enjoy.
             </p>
 
-            <div className="mt-7 grid gap-3 text-left sm:grid-cols-3">
+            <div className="mt-7 hidden gap-3 text-left sm:grid sm:grid-cols-3">
               <div className="rounded-2xl bg-blue-50 p-4">
                 <div className="text-3xl" aria-hidden="true">
                   📅
@@ -363,7 +363,7 @@ export default function OnboardingWizard({
               </div>
             </div>
 
-            <p className="mx-auto mt-6 max-w-xl text-slate-600">
+            <p className="mx-auto mt-6 hidden max-w-xl text-slate-600 sm:block">
               Think of it as your family planner, boredom buster and helpful
               little memory all in one place.
             </p>
@@ -371,7 +371,7 @@ export default function OnboardingWizard({
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="mt-8 w-full rounded-2xl bg-blue-600 px-6 py-4 font-semibold text-white hover:bg-blue-700"
+              className="mt-4 min-h-12 w-full rounded-2xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 sm:mt-8 sm:py-4"
             >
               Let&apos;s set up our hub
             </button>

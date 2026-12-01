@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import NavBar from '../../../components/NavBar'
 import ParentBackButton from '../../../components/ParentBackButton'
+import MobileSections from '@/components/MobileSections'
 import ParentGate from '../../../components/ParentGate'
 import { useHousehold } from '../../../components/AuthProvider'
 import { supabase } from '../../../lib/supabaseClient'
@@ -69,6 +70,7 @@ export default function ParentShoppingPage() {
   const [loading, setLoading] = useState(true)
   const [addingItem, setAddingItem] = useState(false)
   const [status, setStatus] = useState('')
+  const [mobileSection, setMobileSection] = useState<'list' | 'add' | 'meals'>('list')
 
   const loadShoppingList = useCallback(async () => {
     if (!householdId) {
@@ -362,7 +364,9 @@ export default function ParentShoppingPage() {
         )}
 
         <ParentGate>
-          <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
+          <MobileSections label="Shopping list tools" selected={mobileSection} onSelect={setMobileSection}
+            sections={[{ id: 'list', label: 'Shopping list' }, { id: 'add', label: 'Add an item' }, { id: 'meals', label: 'Meal ingredients' }]} />
+          <section data-mobile-hidden={mobileSection !== 'add'} className="rounded-2xl bg-white p-4 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
             <h2 className="mb-2 text-2xl font-semibold">
               Add Shopping Item
             </h2>
@@ -397,8 +401,8 @@ export default function ParentShoppingPage() {
             )}
           </section>
 
-          <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <section data-mobile-hidden={mobileSection !== 'list'} className="rounded-2xl bg-white p-4 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 md:mb-6 md:gap-3">
               <div>
                 <h2 className="text-2xl font-semibold">
                   Consolidated Shopping List
@@ -496,8 +500,8 @@ export default function ParentShoppingPage() {
             )}
           </section>
 
-          <section className="rounded-3xl bg-white p-6 shadow-sm">
-            <h2 className="mb-5 text-2xl font-semibold">Meals This Week</h2>
+          <section data-mobile-hidden={mobileSection !== 'meals'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
+            <h2 className="mb-3 text-2xl font-semibold md:mb-5">Meals This Week</h2>
 
             <div className="space-y-4">
               {mealPlan.map((item) => {

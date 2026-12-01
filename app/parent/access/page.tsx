@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useHousehold } from '../../../components/AuthProvider'
 import NavBar from '../../../components/NavBar'
 import ParentBackButton from '../../../components/ParentBackButton'
+import MobileSections from '@/components/MobileSections'
 import ParentGate from '../../../components/ParentGate'
 import { supabase } from '../../../lib/supabaseClient'
 
@@ -18,6 +19,7 @@ export default function ParentAccessPage() {
   const [parents, setParents] = useState<ParentMembership[]>([])
   const [inviteCode, setInviteCode] = useState('')
   const [status, setStatus] = useState('')
+  const [mobileSection, setMobileSection] = useState<'parents' | 'invite'>('parents')
   const [loading, setLoading] = useState(true)
 
   const loadParents = useCallback(async () => {
@@ -116,8 +118,10 @@ export default function ParentAccessPage() {
         </h1>
 
         <ParentGate>
+          <MobileSections label="Parent access tools" selected={mobileSection} onSelect={setMobileSection}
+            sections={[{ id: 'parents', label: 'Parents with access' }, { id: 'invite', label: 'Invite a parent' }]} />
           <div className="space-y-6">
-            <section className="rounded-3xl bg-white p-6 shadow-sm">
+            <section data-mobile-hidden={mobileSection !== 'invite'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
               <h2 className="text-2xl font-semibold">Invite another parent</h2>
               <p className="mt-2 text-slate-600">
                 Create a private, single-use code. Send it to the parent you
@@ -152,7 +156,7 @@ export default function ParentAccessPage() {
               )}
             </section>
 
-            <section className="rounded-3xl bg-white p-6 shadow-sm">
+            <section data-mobile-hidden={mobileSection !== 'parents'} className="rounded-2xl bg-white p-4 shadow-sm md:rounded-3xl md:p-6">
               <h2 className="text-2xl font-semibold">Parents with access</h2>
 
               {loading ? (

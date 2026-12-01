@@ -6,9 +6,9 @@ export default function ParentBackButton() {
   return (
     <Link
       href="/parent"
-      className="mb-4 inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium shadow-sm transition hover:bg-slate-50"
+      className="mb-2 inline-flex min-h-11 items-center rounded-xl px-1 text-sm font-semibold text-blue-800 hover:underline md:mb-4 md:border md:border-slate-200 md:bg-white md:px-4 md:shadow-sm"
     >
-      ← Back to Parent Zone
+      Back to Parent Zone
     </Link>
   )
 }

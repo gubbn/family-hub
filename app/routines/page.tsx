@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import NavBar from '../../components/NavBar'
 import RoutineSection from '../../components/RoutineSection'
+import MobileMemberPicker from '@/components/MobileMemberPicker'
 
 type FamilyMember = {
   id: string
@@ -70,16 +71,17 @@ export default function RoutinesPage() {
       <div className="mx-auto max-w-5xl">
         <NavBar />
 
-        <h1 className="mb-6 text-5xl font-bold tracking-tight">
+        <h1 className="mb-3 text-5xl font-bold tracking-tight md:mb-6">
           Routines
         </h1>
 
-        <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 text-2xl font-semibold">
+        <section className="mb-3 rounded-2xl bg-white p-3 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
+          <MobileMemberPicker label="Doing routines" members={familyMembers} selected={selectedMember} onSelect={setSelectedMember} />
+          <h2 className="mb-5 hidden text-2xl font-semibold md:block">
             Who&apos;s doing routines?
           </h2>
 
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="hidden gap-4 md:grid md:grid-cols-4">
             {familyMembers.map((member) => (
               <button
                 key={member.id}
@@ -103,23 +105,18 @@ export default function RoutinesPage() {
           </div>
         </section>
 
-        <section className="mb-6 rounded-3xl bg-white p-4 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-500">
-              Need to reset today&apos;s routines for this family member?
-            </p>
-
+        <section className="rounded-2xl bg-white p-3 shadow-sm md:rounded-3xl md:p-6">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 md:mb-4">
+            <h2 className="text-xl font-semibold">Routine steps</h2>
             <button
               type="button"
               onClick={resetTodayRoutines}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
+              disabled={!selectedMember}
+              className="min-h-11 rounded-xl px-2 text-sm font-medium text-slate-600 underline underline-offset-2 hover:bg-slate-50 disabled:opacity-50"
             >
-              Reset their routines
+              Reset today&apos;s routines
             </button>
           </div>
-        </section>
-
-        <section className="rounded-3xl bg-white p-6 shadow-sm">
           <RoutineSection
             selectedMember={selectedMember}
             selectedMemberRole={selectedProfile?.role || null}

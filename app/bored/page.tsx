@@ -75,20 +75,20 @@ export default function BoredPage() {
       <div className="mx-auto max-w-5xl">
         <NavBar />
 
-        <h1 className="mb-6 text-5xl font-bold tracking-tight">
+        <h1 className="mb-3 text-5xl font-bold tracking-tight md:mb-6">
           I&apos;m Bored
         </h1>
 
-        <section className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 text-2xl font-semibold">
+        <section className="mb-3 rounded-2xl bg-white p-3 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
+          <h2 className="mb-2 text-lg font-semibold md:mb-5 md:text-2xl">
             Filters
           </h2>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4">
             <select
               value={energy}
               onChange={(e) => setEnergy(e.target.value)}
-              className="rounded-2xl border border-slate-200 p-4"
+              aria-label="Activity energy" className="min-h-11 min-w-0 rounded-xl border border-slate-200 px-2 text-base md:rounded-2xl md:p-4"
             >
               <option value="any">Any energy</option>
               <option value="low">Low energy</option>
@@ -99,7 +99,7 @@ export default function BoredPage() {
             <select
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="rounded-2xl border border-slate-200 p-4"
+              aria-label="Activity location" className="min-h-11 min-w-0 rounded-xl border border-slate-200 px-2 text-base md:rounded-2xl md:p-4"
             >
               <option value="any">Anywhere</option>
               <option value="indoors">Indoors</option>
@@ -109,7 +109,7 @@ export default function BoredPage() {
             <select
               value={type}
               onChange={(e) => setType(e.target.value)}
-              className="rounded-2xl border border-slate-200 p-4"
+              aria-label="Activity type" className="col-span-2 min-h-11 min-w-0 rounded-xl border border-slate-200 px-2 text-base md:col-span-1 md:rounded-2xl md:p-4"
             >
               <option value="any">Any type</option>
               <option value="solo">Solo</option>
@@ -119,13 +119,13 @@ export default function BoredPage() {
 
           <button
             onClick={suggestActivity}
-            className="mt-6 w-full rounded-3xl bg-blue-600 px-6 py-5 text-2xl font-semibold text-white transition hover:bg-blue-700"
+            className="mt-3 min-h-12 w-full rounded-xl bg-blue-600 px-4 py-2 text-base font-semibold text-white transition hover:bg-blue-700 md:mt-6 md:rounded-3xl md:px-6 md:py-5 md:text-2xl"
           >
             🎲 Suggest Something Fun
           </button>
         </section>
 
-        <section className="rounded-3xl bg-white p-10 text-center shadow-sm">
+        <section className="rounded-2xl bg-white p-4 text-center shadow-sm md:rounded-3xl md:p-10">
           {!selectedActivity && (
             <p className="text-xl text-slate-500">
               Press the button for an idea ✨
@@ -134,11 +134,11 @@ export default function BoredPage() {
 
           {selectedActivity && (
             <>
-              <div className="mb-4 text-6xl">
+              <div className="mb-2 text-4xl md:mb-4 md:text-6xl">
                 🎉
               </div>
 
-              <h2 className="mb-4 text-4xl font-bold">
+              <h2 className="mb-3 break-words text-xl font-bold md:mb-4 md:text-4xl">
                 {selectedActivity.title}
               </h2>
 
