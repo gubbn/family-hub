@@ -6,9 +6,10 @@ import { useHousehold } from '@/components/AuthProvider'
 import { useCalendarClock } from '@/lib/useCalendarClock'
 import { supabase } from '@/lib/supabaseClient'
 import { joinMealsToPlan } from '@/lib/mealPlan'
+import { loadCalendarSources } from '@/lib/calendarSources'
 import {
-  addDays, calendarOccurrences, eventsForDay, eventTimeLabel, formatCalendarDay, nextEventForDay,
-  weekday, weekStart, type CalendarEvent, type ImportedCalendarSource, type WeeklyEvent,
+  addDays, appointmentFields, datedCalendarEvents, eventsForDay, eventTimeLabel, formatCalendarDay, nextEventForDay,
+  weekday, weekStart, type CalendarAppointment, type CalendarEvent, type ImportedCalendarSource, type WeeklyEvent,
 } from '@/supabase/functions/_shared/calendar'
 
 type MealPlanItem = {
@@ -30,7 +31,8 @@ export default function SchedulePage() {
   const { householdId } = useHousehold()
   const { today, time, timeZone } = useCalendarClock()
   const [events, setEvents] = useState<WeeklyEvent[]>([])
-  const [calendar, setCalendar] = useState<ImportedCalendarSource | null>(null)
+  const [calendarSources, setCalendarSources] = useState<ImportedCalendarSource[]>([])
+  const [appointments, setAppointments] = useState<{ range: string; data: CalendarAppointment[]; error: boolean }>()
   const [mealPlan, setMealPlan] = useState<MealPlanItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -40,19 +42,18 @@ export default function SchedulePage() {
   useEffect(() => {
     let active = true
     async function load() {
-      const [weekly, imported, plan, meals] = await Promise.all([
+      const [weekly, calendars, plan, meals] = await Promise.all([
         supabase.from('weekly_events').select('id, title, day_of_week, start_time, end_time, location, notes')
           .eq('household_id', householdId).eq('active', true),
-        supabase.from('calendar_imports').select('contents, display_name').eq('household_id', householdId)
-          .maybeSingle<ImportedCalendarSource>(),
+        loadCalendarSources(householdId),
         supabase.from('meal_plan').select('day_of_week, meal_id, notes').eq('household_id', householdId).eq('active', true),
         supabase.from('meals').select('id, title').eq('household_id', householdId),
       ])
       if (!active) return
       setEvents(weekly.data || [])
-      setCalendar(imported.data)
+      setCalendarSources(calendars.sources)
       setMealPlan(joinMealsToPlan(plan.data || [], meals.data || []))
-      setLoadError(!!(weekly.error || imported.error || plan.error || meals.error))
+      setLoadError(!!(weekly.error || calendars.error || plan.error || meals.error))
       setLoading(false)
     }
     void load()
@@ -62,20 +63,30 @@ export default function SchedulePage() {
   const selected = selectedDate ?? today
   const dateStart = view === 'week' ? weekStart(selected) : selected
   const numberOfDays = view === 'week' ? 7 : 1
+  const dateEnd = addDays(dateStart, numberOfDays)
+  const upcomingEnd = addDays(today, 7)
+  const range = `and(event_date.gte.${dateStart},event_date.lt.${dateEnd}),and(event_date.gte.${today},event_date.lt.${upcomingEnd})`
   const lastDate = addDays(dateStart, numberOfDays - 1)
   const dateRange = Array.from({ length: numberOfDays }, (_, index) => addDays(dateStart, index))
-  const expanded = useMemo(() => {
-    try {
-      const until = addDays(dateStart, numberOfDays)
-      const displayed = calendarOccurrences(calendar?.contents, dateStart, until, timeZone, calendar?.display_name)
-      const upcomingUntil = addDays(today, 7)
-      const upcoming = today >= dateStart && upcomingUntil <= until ? displayed
-        : calendarOccurrences(calendar?.contents, today, upcomingUntil, timeZone, calendar?.display_name)
-      return { displayed, upcoming, error: false }
-    } catch {
-      return { displayed: [], upcoming: [], error: true }
+
+  useEffect(() => {
+    let active = true
+    async function load() {
+      const { data, error } = await supabase.from('calendar_appointments').select(appointmentFields)
+        .eq('household_id', householdId).or(range)
+      if (active) setAppointments({ range, data: data ?? [], error: !!error })
     }
-  }, [calendar, dateStart, numberOfDays, timeZone, today])
+    void load()
+    return () => { active = false }
+  }, [householdId, range])
+
+  const dated = appointments?.range === range ? appointments : undefined
+  const scheduleLoading = loading || !dated
+  const expanded = useMemo(() => {
+    const displayed = datedCalendarEvents(calendarSources, dated?.data ?? [], dateStart, dateEnd, timeZone)
+    const upcoming = datedCalendarEvents(calendarSources, dated?.data ?? [], today, upcomingEnd, timeZone)
+    return { displayed: displayed.events, upcoming: upcoming.events, error: displayed.error || upcoming.error }
+  }, [calendarSources, dated, dateStart, dateEnd, timeZone, today, upcomingEnd])
 
   const mealForDay = (day: string) => mealPlan.find((item) => item.day_of_week === weekday(day) && item.meals)
   const todaysMeal = mealForDay(today)
@@ -111,7 +122,7 @@ export default function SchedulePage() {
                   {upcoming.day === today ? 'Today' : formatCalendarDay(upcoming.day, { weekday: 'long', day: 'numeric', month: 'short' })}
                 </p>
                 <EventDetails event={upcoming.event} day={upcoming.day} />
-              </> : !loading && <p className="mt-1 text-sm text-slate-600">Nothing else scheduled in the next seven days.</p>}
+              </> : !scheduleLoading && <p className="mt-1 text-sm text-slate-600">Nothing else scheduled in the next seven days.</p>}
             </div>
           </div>
         </section>
@@ -135,9 +146,9 @@ export default function SchedulePage() {
                 aria-label={`Next ${view}`} className="rounded-lg border border-slate-300 px-3 py-2">Next</button>
             </div>
           </div>
-          {loading && <p role="status" className="mb-3 text-sm text-slate-600">Loading schedule…</p>}
-          {(loadError || expanded.error) && <p role="status" className="mb-3 text-sm text-red-700">
-            {loadError ? 'Some schedule items could not load. Refresh to try again.' : 'Could not display the imported calendar for these dates.'}
+          {scheduleLoading && <p role="status" className="mb-3 text-sm text-slate-600">Loading schedule…</p>}
+          {(loadError || dated?.error || expanded.error) && <p role="status" className="mb-3 text-sm text-red-700">
+            {loadError || dated?.error ? 'Some schedule items could not load. Refresh to try again.' : 'Could not display some calendar events for these dates.'}
           </p>}
           <div className={view === 'week' ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7' : 'grid gap-3'}>
             {dateRange.map((day) => {
@@ -156,7 +167,7 @@ export default function SchedulePage() {
                     <p className="break-words font-semibold">{event.title}</p>
                     <EventDetails event={event} day={day} />
                   </div>)}
-                  {!loading && dayEvents.length === 0 && !meal && <p className="text-sm text-slate-600">Nothing scheduled</p>}
+                  {!scheduleLoading && dayEvents.length === 0 && !meal && <p className="text-sm text-slate-600">Nothing scheduled</p>}
                 </div>
               </section>
             })}

@@ -8,6 +8,8 @@ import ParentBackButton from '../../../components/ParentBackButton'
 import { useHousehold } from '../../../components/AuthProvider'
 import CalendarImport from '@/components/CalendarImport'
 import CalendarReminders from '@/components/CalendarReminders'
+import CalendarAppointments from '@/components/CalendarAppointments'
+import CalendarSync from '@/components/CalendarSync'
 
 const days = [
   '',
@@ -221,7 +223,9 @@ export default function ParentSchedulePage() {
 
         <ParentGate>
           <div className="mb-6 grid gap-4">
+            <CalendarAppointments />
             <CalendarImport />
+            <CalendarSync />
             <CalendarReminders />
           </div>
           <section className="mb-6 rounded-3xl bg-blue-50 p-5 shadow-sm sm:p-6">

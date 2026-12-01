@@ -64,11 +64,21 @@ runs the same checks on pushes and pull requests.
 
 ## Calendar and reminders
 
+In **Parent Zone → Our Week**, add a **One-off appointment** for any date. It
+appears in Our Day and in reminders for that date. Use the same date to edit,
+move, or remove the appointment.
+
 In **Parent Zone → Our Week**, import an iCalendar (`.ics`) export of up to 2 MB.
 Our Day shows dated events from the export alongside manually entered weekly events.
 An optional calendar name prefixes imported event titles in Our Day and push reminders.
 Use **Save calendar name** to name or rename an existing import.
 Upload a fresh export to replace the shared import when the source calendar changes.
+
+Use **Sync a personal calendar** to connect a Google Calendar, Outlook, or iCloud
+iCalendar subscription link. Each signed-in parent can connect one feed. Family
+Hub refreshes it about every 15 minutes and shows the events in the shared Day and
+Week views and reminders. **Sync now** refreshes it on demand. The connection is
+read-only, and a failed refresh keeps the last successful snapshot.
 
 Each device can opt into one daily reminder in **Parent Zone → Our Week**. Choose
 Today, Tomorrow, or This week. The weekly reminder covers today through Sunday.
@@ -95,6 +105,18 @@ insert into public.calendar_push_settings (public_key) values ('<public-vapid-ke
 select cron.schedule(
   'family-hub-calendar-reminders', '*/15 * * * *',
   'select private.queue_calendar_reminders()'
+);
+```
+
+For live calendar sync, also deploy the `calendar-sync` Edge Function and add
+`family_hub_calendar_sync_worker_url` to Vault with the value
+`https://<project-ref>.supabase.co/functions/v1/calendar-sync`. The worker uses
+the same dispatch token as reminders. Schedule it after the sync migration.
+
+```sql
+select cron.schedule(
+  'family-hub-calendar-sync', '*/15 * * * *',
+  'select private.queue_calendar_sync()'
 );
 ```
 

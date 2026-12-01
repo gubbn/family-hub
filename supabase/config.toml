@@ -389,6 +389,10 @@ deno_version = 2
 verify_jwt = false
 import_map = "./functions/calendar-reminders/deno.json"
 
+[functions.calendar-sync]
+verify_jwt = false
+import_map = "./functions/calendar-sync/deno.json"
+
 [analytics]
 enabled = true
 port = 54327

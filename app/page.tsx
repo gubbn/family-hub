@@ -10,8 +10,10 @@ import { supabase } from '../lib/supabaseClient'
 import { calculatePointBalances } from '../lib/points'
 import { joinMealsToPlan } from '../lib/mealPlan'
 import { useCalendarClock } from '@/lib/useCalendarClock'
+import { loadCalendarSources } from '@/lib/calendarSources'
 import {
-  addDays, calendarOccurrences, eventTimeLabel, nextEventForDay, weekday, type ImportedCalendarSource, type WeeklyEvent,
+  addDays, appointmentFields, datedCalendarEvents, eventTimeLabel, nextEventForDay, weekday,
+  type CalendarAppointment, type ImportedCalendarSource, type WeeklyEvent,
 } from '@/supabase/functions/_shared/calendar'
 
 type MealPlanItem = {
@@ -105,7 +107,8 @@ export default function Home() {
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([])
   const [points, setPoints] = useState<Record<string, number>>({})
   const [events, setEvents] = useState<WeeklyEvent[]>([])
-  const [calendar, setCalendar] = useState<ImportedCalendarSource | null>(null)
+  const [calendarSources, setCalendarSources] = useState<ImportedCalendarSource[]>([])
+  const [appointments, setAppointments] = useState<CalendarAppointment[]>([])
   const [choreAssignments, setChoreAssignments] = useState<ChoreAssignment[]>([])
   const [choreCompletions, setChoreCompletions] = useState<Completion[]>([])
   const [routineStreaks, setRoutineStreaks] = useState<RoutineStreak[]>([])
@@ -166,11 +169,11 @@ export default function Home() {
       `)
       .eq('household_id', householdId)
 
-    const [weekly, imported] = await Promise.all([
+    const [weekly, calendars, dated] = await Promise.all([
       supabase.from('weekly_events').select('id, title, day_of_week, start_time, end_time, location, notes')
         .eq('household_id', householdId).eq('active', true),
-      supabase.from('calendar_imports').select('contents, display_name').eq('household_id', householdId)
-        .maybeSingle<ImportedCalendarSource>(),
+      loadCalendarSources(householdId),
+      supabase.from('calendar_appointments').select(appointmentFields).eq('household_id', householdId).eq('event_date', today),
     ])
 
     const { data: streakData, error: streakError } = await supabase
@@ -192,7 +195,8 @@ export default function Home() {
     if (completedError) console.error('Completed chores error:', completedError)
     if (assignmentError) console.error('Chore assignments error:', assignmentError)
     if (weekly.error) console.error('Weekly events error:', weekly.error)
-    if (imported.error) console.error('Imported calendar could not load:', imported.error.code)
+    if (calendars.error) console.error('Calendar could not load:', calendars.error.code)
+    if (dated.error) console.error('Appointments could not load:', dated.error.code)
     if (streakError) console.error('Routine streaks error:', streakError)
     if (spendingError) console.error('Reward spending error:', spendingError)
 
@@ -209,7 +213,8 @@ export default function Home() {
     setChoreCompletions((completedData as Completion[]) || [])
     setChoreAssignments((assignmentData as ChoreAssignment[]) || [])
     setEvents(weekly.data || [])
-    setCalendar(imported.data)
+    setCalendarSources(calendars.sources)
+    setAppointments(dated.data ?? [])
     setRoutineStreaks((streakData as RoutineStreak[]) || [])
 
     setPoints(
@@ -219,7 +224,7 @@ export default function Home() {
       )
     )
     setLoading(false)
-  }, [householdId])
+  }, [householdId, today])
 
   useEffect(() => {
     loadDashboardData()
@@ -239,13 +244,8 @@ export default function Home() {
     month: 'long',
   })
 
-  const todaysCalendar = useMemo(() => {
-    try {
-      return calendarOccurrences(calendar?.contents, today, addDays(today, 1), timeZone, calendar?.display_name)
-    } catch {
-      return []
-    }
-  }, [calendar, today, timeZone])
+  const todaysCalendar = useMemo(() => datedCalendarEvents(calendarSources, appointments, today, addDays(today, 1), timeZone).events,
+    [calendarSources, appointments, today, timeZone])
   const upcomingEvent = nextEventForDay(today, time, events, todaysCalendar)
 
   const leaderboard = useMemo(() => {

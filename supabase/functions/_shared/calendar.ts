@@ -23,6 +23,18 @@ export type CalendarEvent = {
 
 export type ImportedCalendarSource = { contents: string; display_name: string | null }
 
+export type CalendarAppointment = {
+  id: string
+  event_date: string
+  title: string
+  start_time: string | null
+  end_time: string | null
+  location: string | null
+  notes: string | null
+}
+
+export const appointmentFields = 'id, event_date, title, start_time, end_time, location, notes'
+
 export const calendarUploadLimit = 2 * 1024 * 1024
 export const calendarNameLimit = 60
 export const reminderLabels = { today: 'Today', tomorrow: 'Tomorrow', week: 'This week' }
@@ -256,6 +268,40 @@ export function eventsForDay(day: string, weekly: WeeklyEvent[], imported: Calen
   return [...recurring, ...imported.filter((event) => event.startDay <= day && event.lastDay >= day)]
     .sort((a, b) => (a.startDay < day ? '' : a.startTime || '').localeCompare(b.startDay < day ? '' : b.startTime || '')
       || a.title.localeCompare(b.title))
+}
+
+export function appointmentEvent(appointment: CalendarAppointment): CalendarEvent {
+  return {
+    id: `appointment-${appointment.id}`,
+    title: appointment.title,
+    startDay: appointment.event_date,
+    lastDay: appointment.event_date,
+    startTime: appointment.start_time?.slice(0, 5) ?? null,
+    endTime: appointment.end_time?.slice(0, 5) ?? null,
+    location: appointment.location,
+    notes: appointment.notes,
+  }
+}
+
+export function datedCalendarEvents(sources: ImportedCalendarSource[], appointments: CalendarAppointment[], from: string, until: string, timeZone: string) {
+  const events = new Map<string, CalendarEvent>()
+  let error = false
+  for (const source of sources) {
+    try {
+      for (const event of calendarOccurrences(source.contents, from, until, timeZone, source.display_name)) {
+        if (!events.has(event.id)) events.set(event.id, event)
+      }
+    } catch {
+      error = true
+    }
+  }
+  for (const appointment of appointments) {
+    if (appointment.event_date >= from && appointment.event_date < until) {
+      const event = appointmentEvent(appointment)
+      events.set(event.id, event)
+    }
+  }
+  return { events: [...events.values()], error }
 }
 
 export function eventTimeLabel(event: CalendarEvent, day: string) {

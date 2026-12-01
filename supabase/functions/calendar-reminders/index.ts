@@ -1,8 +1,8 @@
 import { buildPushPayload } from '@block65/webcrypto-web-push'
 import { createClient } from '@supabase/supabase-js'
 import {
-  calendarDay, calendarOccurrences, reminderMessage, reminderRange,
-  type ImportedCalendarSource, type ReminderScope, type WeeklyEvent,
+  appointmentFields, calendarDay, datedCalendarEvents, reminderMessage, reminderRange,
+  type CalendarAppointment, type ImportedCalendarSource, type ReminderScope, type WeeklyEvent,
 } from '../_shared/calendar.ts'
 
 type Subscription = {
@@ -45,16 +45,18 @@ Deno.serve(async (request) => {
     if (error) throw new Error('Could not claim reminders')
     const subscriptions = (data || []) as Subscription[]
 
-    const calendars = new Map<string, Promise<{ weekly: WeeklyEvent[]; source: ImportedCalendarSource | null }>>()
+    const calendars = new Map<string, Promise<{ weekly: WeeklyEvent[]; sources: ImportedCalendarSource[] }>>()
     async function loadCalendar(householdId: string) {
-      const [weekly, imported] = await Promise.all([
+      const [weekly, imported, synced] = await Promise.all([
         supabase.from('weekly_events').select('id, title, day_of_week, start_time, end_time, location, notes')
           .eq('active', true).eq('household_id', householdId),
         supabase.from('calendar_imports').select('contents, display_name').eq('household_id', householdId)
           .maybeSingle<ImportedCalendarSource>(),
+        supabase.from('calendar_feeds').select('contents, display_name').eq('household_id', householdId)
+          .order('id').returns<ImportedCalendarSource[]>(),
       ])
-      if (weekly.error || imported.error) throw new Error('Could not load a household schedule')
-      return { weekly: weekly.data || [], source: imported.data }
+      if (weekly.error || imported.error || synced.error) throw new Error('Could not load a household schedule')
+      return { weekly: weekly.data || [], sources: [...(synced.data ?? []), ...(imported.data ? [imported.data] : [])] }
     }
 
     async function send(subscription: Subscription) {
@@ -70,16 +72,17 @@ Deno.serve(async (request) => {
         calendar = loadCalendar(subscription.household_id)
         calendars.set(subscription.household_id, calendar)
       }
-      const { weekly, source } = await calendar
       const today = calendarDay(new Date(subscription.last_attempt_at), subscription.time_zone)
       const { from, until } = reminderRange(subscription.scope, today)
-      let imported: ReturnType<typeof calendarOccurrences> = []
-      try {
-        imported = calendarOccurrences(source?.contents, from, until, subscription.time_zone, source?.display_name)
-      } catch {
-        console.error('Could not expand an imported calendar for a reminder')
-      }
-      const payload = reminderMessage(subscription.scope, today, weekly, imported)
+      const [{ weekly, sources }, appointments] = await Promise.all([
+        calendar,
+        supabase.from('calendar_appointments').select(appointmentFields).eq('household_id', subscription.household_id)
+          .gte('event_date', from).lt('event_date', until).returns<CalendarAppointment[]>(),
+      ])
+      if (appointments.error) throw new Error('Could not load appointments')
+      const dated = datedCalendarEvents(sources, appointments.data ?? [], from, until, subscription.time_zone)
+      if (dated.error) console.error('Could not expand some calendar events for a reminder')
+      const payload = reminderMessage(subscription.scope, today, weekly, dated.events)
       const details = await buildPushPayload({ data: payload, options: { ttl: 900 } }, {
         endpoint: subscription.endpoint,
         expirationTime: null,
