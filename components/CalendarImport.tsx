@@ -3,38 +3,48 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useHousehold } from './AuthProvider'
 import { supabase } from '@/lib/supabaseClient'
-import { calendarDay, calendarUploadLimit, prepareCalendar } from '@/supabase/functions/_shared/calendar'
+import {
+  calendarDay, calendarNameLimit, calendarUploadLimit, normalizeCalendarName, prepareCalendar,
+} from '@/supabase/functions/_shared/calendar'
 
-type ImportedCalendar = { file_name: string; imported_at: string }
+type ImportedCalendar = { file_name: string; imported_at: string; display_name: string | null }
+
+const importDetails = 'file_name, imported_at, display_name'
 
 export default function CalendarImport() {
   const { householdId } = useHousehold()
   const [calendar, setCalendar] = useState<ImportedCalendar | null>(null)
+  const [calendarName, setCalendarName] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(true)
   const [working, setWorking] = useState(false)
   const [confirmRemoval, setConfirmRemoval] = useState(false)
   const [message, setMessage] = useState('')
   const input = useRef<HTMLInputElement>(null)
+  const displayName = normalizeCalendarName(calendarName)
+  const nameChanged = !!calendar && displayName !== calendar.display_name
 
   useEffect(() => {
     let active = true
     async function load() {
       const { data, error } = await supabase.from('calendar_imports')
-        .select('file_name, imported_at').eq('household_id', householdId).maybeSingle<ImportedCalendar>()
+        .select(importDetails).eq('household_id', householdId).maybeSingle<ImportedCalendar>()
       if (!active) return
       if (error) setMessage('Could not load the imported calendar. Refresh to try again.')
-      else setCalendar(data)
+      else {
+        setCalendar(data)
+        setCalendarName(data?.display_name ?? '')
+      }
       setLoading(!!error)
     }
     void load()
     return () => { active = false }
   }, [householdId])
 
-  async function importFile(event: FormEvent<HTMLFormElement>) {
+  async function saveCalendar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!file || working) return
-    if (!/\.ics$/i.test(file.name) || file.size > calendarUploadLimit) {
+    if (working || !file && !nameChanged) return
+    if (file && (!/\.ics$/i.test(file.name) || file.size > calendarUploadLimit)) {
       setMessage('Choose an iCalendar (.ics) file under 2 MB.')
       return
     }
@@ -42,6 +52,21 @@ export default function CalendarImport() {
     setWorking(true)
     setMessage('')
     try {
+      if (!file && calendar) {
+        const { data, error } = await supabase.from('calendar_imports').update({ display_name: displayName })
+          .eq('household_id', householdId).eq('imported_at', calendar.imported_at).select(importDetails)
+          .maybeSingle<ImportedCalendar>()
+        if (error || !data) {
+          setMessage('Could not save the calendar name. Unlock the Parent Zone and refresh before trying again.')
+          return
+        }
+        setCalendar(data)
+        setCalendarName(data.display_name ?? '')
+        setMessage(data.display_name ? 'Calendar name saved.' : 'Calendar name removed.')
+        return
+      }
+      if (!file) return
+
       const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
       let prepared: ReturnType<typeof prepareCalendar>
       try {
@@ -56,9 +81,10 @@ export default function CalendarImport() {
       const { data, error } = await supabase.from('calendar_imports').upsert({
         household_id: householdId,
         file_name: file.name.slice(0, 255),
+        display_name: displayName,
         contents: prepared.contents,
         imported_at: new Date().toISOString(),
-      }).select('file_name, imported_at').single<ImportedCalendar>()
+      }).select(importDetails).single<ImportedCalendar>()
       if (error) {
         setMessage(error.code === '42501'
           ? 'Unlock the Parent Zone again to import the calendar.'
@@ -66,6 +92,7 @@ export default function CalendarImport() {
         return
       }
       setCalendar(data)
+      setCalendarName(data.display_name ?? '')
       setFile(null)
       if (input.current) input.current.value = ''
       setMessage(prepared.count ? 'Calendar imported. View it in Our Day.' : 'This calendar file has no events.')
@@ -84,6 +111,7 @@ export default function CalendarImport() {
       return
     }
     setCalendar(null)
+    setCalendarName('')
     setConfirmRemoval(false)
     setMessage('Imported calendar removed.')
   }
@@ -95,16 +123,26 @@ export default function CalendarImport() {
       {calendar && <p className="mt-3 break-words text-sm text-slate-700">
         <strong>{calendar.file_name}</strong> · Imported {new Date(calendar.imported_at).toLocaleDateString('en-GB')}
       </p>}
-      <form onSubmit={importFile} className="mt-4 flex flex-wrap items-end gap-3">
+      <form onSubmit={saveCalendar} className="mt-4 flex flex-wrap items-end gap-3">
+        <label className="grid w-full max-w-sm gap-1 text-sm font-medium">
+          Calendar name (optional)
+          <input type="text" value={calendarName} placeholder="School" maxLength={calendarNameLimit}
+            disabled={loading || working} aria-describedby="calendar-name-example"
+            onChange={(event) => { setCalendarName(event.target.value); setMessage('') }}
+            className="rounded-xl border border-slate-300 px-3 py-2.5" />
+          <span id="calendar-name-example" className="break-words font-normal text-slate-600">
+            With a name, event titles appear as <strong>{displayName ?? 'School'}: Sports day</strong>.
+          </span>
+        </label>
         <label className="grid max-w-full gap-1 text-sm font-medium">
           Calendar file
-          <input ref={input} type="file" accept=".ics,text/calendar" required disabled={loading || working}
+          <input ref={input} type="file" accept=".ics,text/calendar" required={!calendar} disabled={loading || working}
             onChange={(event) => { setFile(event.target.files?.[0] ?? null); setMessage('') }}
             className="max-w-full rounded-xl border border-slate-300 p-2 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-2 file:py-1" />
         </label>
-        <button type="submit" disabled={!file || loading || working}
+        <button type="submit" disabled={(!file && !nameChanged) || loading || working}
           className="rounded-xl bg-slate-900 px-4 py-2.5 font-semibold text-white disabled:opacity-50">
-          {calendar ? 'Replace calendar' : 'Import calendar'}
+          {!calendar ? 'Import calendar' : file ? 'Replace calendar' : 'Save calendar name'}
         </button>
       </form>
       {calendar && (confirmRemoval ? (

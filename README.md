@@ -66,6 +66,8 @@ runs the same checks on pushes and pull requests.
 
 In **Parent Zone → Our Week**, import an iCalendar (`.ics`) export of up to 2 MB.
 Our Day shows dated events from the export alongside manually entered weekly events.
+An optional calendar name prefixes imported event titles in Our Day and push reminders.
+Use **Save calendar name** to name or rename an existing import.
 Upload a fresh export to replace the shared import when the source calendar changes.
 
 Each device can opt into one daily reminder in **Parent Zone → Our Week**. Choose

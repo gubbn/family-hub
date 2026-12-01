@@ -21,7 +21,10 @@ export type CalendarEvent = {
   notes: string | null
 }
 
+export type ImportedCalendarSource = { contents: string; display_name: string | null }
+
 export const calendarUploadLimit = 2 * 1024 * 1024
+export const calendarNameLimit = 60
 export const reminderLabels = { today: 'Today', tomorrow: 'Tomorrow', week: 'This week' }
 export type ReminderScope = keyof typeof reminderLabels
 
@@ -29,6 +32,10 @@ const calendarFields = new Set([
   'uid', 'sequence', 'dtstamp', 'dtstart', 'dtend', 'duration', 'summary',
   'location', 'description', 'status', 'rrule', 'rdate', 'exdate', 'recurrence-id',
 ])
+
+export function normalizeCalendarName(name: string) {
+  return name.trim().replace(/[\s:]+$/, '') || null
+}
 
 export function calendarDay(date: Date, timeZone: string) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' }).format(date)
@@ -140,9 +147,12 @@ function localTime(time: ICAL.Time, timeZone: string) {
   return { day: calendarDay(date, timeZone), clock: calendarTime(date, timeZone) + date.toISOString().slice(16, 19) }
 }
 
-export function calendarOccurrences(source: string | undefined, from: string, until: string, timeZone: string) {
+export function calendarOccurrences(
+  source: string | undefined, from: string, until: string, timeZone: string, displayName?: string | null,
+) {
   if (!source) return []
   const calendar = readCalendar(source)
+  const name = normalizeCalendarName(displayName ?? '')
   const components = calendar.getAllSubcomponents('vevent')
   const registered = new Set<string>()
   const occurrences = new Map<string, CalendarEvent>()
@@ -160,9 +170,10 @@ export function calendarOccurrences(source: string | undefined, from: string, un
     if (localStart.day >= until || lastDay < from) return
 
     const id = JSON.stringify([event.uid, recurrence?.toUnixTime() ?? start.toUnixTime()])
+    const title = event.summary || 'Untitled event'
     occurrences.set(id, {
       id,
-      title: event.summary || 'Untitled event',
+      title: name ? `${name}: ${title}` : title,
       startDay: localStart.day,
       lastDay,
       startTime: start.isDate ? null : localStart.clock.slice(0, 5),

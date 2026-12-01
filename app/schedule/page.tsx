@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabaseClient'
 import { joinMealsToPlan } from '@/lib/mealPlan'
 import {
   addDays, calendarOccurrences, eventsForDay, eventTimeLabel, formatCalendarDay, nextEventForDay,
-  weekday, weekStart, type CalendarEvent, type WeeklyEvent,
+  weekday, weekStart, type CalendarEvent, type ImportedCalendarSource, type WeeklyEvent,
 } from '@/supabase/functions/_shared/calendar'
 
 type MealPlanItem = {
@@ -30,7 +30,7 @@ export default function SchedulePage() {
   const { householdId } = useHousehold()
   const { today, time, timeZone } = useCalendarClock()
   const [events, setEvents] = useState<WeeklyEvent[]>([])
-  const [calendar, setCalendar] = useState<string>()
+  const [calendar, setCalendar] = useState<ImportedCalendarSource | null>(null)
   const [mealPlan, setMealPlan] = useState<MealPlanItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -43,13 +43,14 @@ export default function SchedulePage() {
       const [weekly, imported, plan, meals] = await Promise.all([
         supabase.from('weekly_events').select('id, title, day_of_week, start_time, end_time, location, notes')
           .eq('household_id', householdId).eq('active', true),
-        supabase.from('calendar_imports').select('contents').eq('household_id', householdId).maybeSingle(),
+        supabase.from('calendar_imports').select('contents, display_name').eq('household_id', householdId)
+          .maybeSingle<ImportedCalendarSource>(),
         supabase.from('meal_plan').select('day_of_week, meal_id, notes').eq('household_id', householdId).eq('active', true),
         supabase.from('meals').select('id, title').eq('household_id', householdId),
       ])
       if (!active) return
       setEvents(weekly.data || [])
-      setCalendar(imported.data?.contents)
+      setCalendar(imported.data)
       setMealPlan(joinMealsToPlan(plan.data || [], meals.data || []))
       setLoadError(!!(weekly.error || imported.error || plan.error || meals.error))
       setLoading(false)
@@ -65,9 +66,11 @@ export default function SchedulePage() {
   const dateRange = Array.from({ length: numberOfDays }, (_, index) => addDays(dateStart, index))
   const expanded = useMemo(() => {
     try {
-      const displayed = calendarOccurrences(calendar, dateStart, addDays(dateStart, numberOfDays), timeZone)
-      const upcoming = today >= dateStart && addDays(today, 7) <= addDays(dateStart, numberOfDays)
-        ? displayed : calendarOccurrences(calendar, today, addDays(today, 7), timeZone)
+      const until = addDays(dateStart, numberOfDays)
+      const displayed = calendarOccurrences(calendar?.contents, dateStart, until, timeZone, calendar?.display_name)
+      const upcomingUntil = addDays(today, 7)
+      const upcoming = today >= dateStart && upcomingUntil <= until ? displayed
+        : calendarOccurrences(calendar?.contents, today, upcomingUntil, timeZone, calendar?.display_name)
       return { displayed, upcoming, error: false }
     } catch {
       return { displayed: [], upcoming: [], error: true }

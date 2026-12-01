@@ -10,7 +10,9 @@ import { supabase } from '../lib/supabaseClient'
 import { calculatePointBalances } from '../lib/points'
 import { joinMealsToPlan } from '../lib/mealPlan'
 import { useCalendarClock } from '@/lib/useCalendarClock'
-import { addDays, calendarOccurrences, eventTimeLabel, nextEventForDay, weekday, type WeeklyEvent } from '@/supabase/functions/_shared/calendar'
+import {
+  addDays, calendarOccurrences, eventTimeLabel, nextEventForDay, weekday, type ImportedCalendarSource, type WeeklyEvent,
+} from '@/supabase/functions/_shared/calendar'
 
 type MealPlanItem = {
   day_of_week: number
@@ -103,7 +105,7 @@ export default function Home() {
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([])
   const [points, setPoints] = useState<Record<string, number>>({})
   const [events, setEvents] = useState<WeeklyEvent[]>([])
-  const [calendar, setCalendar] = useState<string>()
+  const [calendar, setCalendar] = useState<ImportedCalendarSource | null>(null)
   const [choreAssignments, setChoreAssignments] = useState<ChoreAssignment[]>([])
   const [choreCompletions, setChoreCompletions] = useState<Completion[]>([])
   const [routineStreaks, setRoutineStreaks] = useState<RoutineStreak[]>([])
@@ -167,7 +169,8 @@ export default function Home() {
     const [weekly, imported] = await Promise.all([
       supabase.from('weekly_events').select('id, title, day_of_week, start_time, end_time, location, notes')
         .eq('household_id', householdId).eq('active', true),
-      supabase.from('calendar_imports').select('contents').eq('household_id', householdId).maybeSingle(),
+      supabase.from('calendar_imports').select('contents, display_name').eq('household_id', householdId)
+        .maybeSingle<ImportedCalendarSource>(),
     ])
 
     const { data: streakData, error: streakError } = await supabase
@@ -206,7 +209,7 @@ export default function Home() {
     setChoreCompletions((completedData as Completion[]) || [])
     setChoreAssignments((assignmentData as ChoreAssignment[]) || [])
     setEvents(weekly.data || [])
-    setCalendar(imported.data?.contents)
+    setCalendar(imported.data)
     setRoutineStreaks((streakData as RoutineStreak[]) || [])
 
     setPoints(
@@ -238,7 +241,7 @@ export default function Home() {
 
   const todaysCalendar = useMemo(() => {
     try {
-      return calendarOccurrences(calendar, today, addDays(today, 1), timeZone)
+      return calendarOccurrences(calendar?.contents, today, addDays(today, 1), timeZone, calendar?.display_name)
     } catch {
       return []
     }
