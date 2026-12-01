@@ -9,7 +9,7 @@ import { weekday, type WeeklyEvent } from '@/supabase/functions/_shared/calendar
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const eventFields = 'id, title, day_of_week, start_time, end_time, location, notes'
 const inputStyle = 'min-w-0 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal'
-const buttonStyle = 'min-h-10 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50'
+const buttonStyle = 'min-h-10 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white enabled:hover:bg-blue-700 disabled:opacity-50'
 
 type Draft = Omit<WeeklyEvent, 'id'> & { id?: string }
 
@@ -113,8 +113,8 @@ export default function CalendarWeeklyEvents() {
     <div className="mt-3 grid grid-cols-7 gap-1" aria-label="Choose a weekday" role="group">
       {days.map((label, index) => <button type="button" key={label} aria-label={label} aria-pressed={day === index + 1}
         onClick={() => chooseDay(index + 1)} disabled={busy || !!draft?.id}
-        className={`min-h-10 rounded-lg text-sm font-semibold ${day === index + 1
-          ? 'bg-blue-100 text-blue-950' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'}`}>
+        className={`min-h-10 rounded-lg border text-sm font-semibold ${day === index + 1
+          ? 'border-blue-300 bg-blue-50 text-blue-900' : 'border-transparent bg-slate-50 text-slate-700 hover:bg-slate-100'}`}>
         <span className="sm:hidden">{label.slice(0, 3)}</span><span className="hidden sm:inline">{label}</span>
       </button>)}
     </div>
@@ -141,7 +141,7 @@ export default function CalendarWeeklyEvents() {
               const target = index + 1
               const primary = target === draft.day_of_week
               return <label key={label} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 text-sm">
-                <input type="checkbox" className="accent-blue-700" aria-label={label} checked={primary || extraDays.includes(target)}
+                <input type="checkbox" className="accent-blue-600" aria-label={label} checked={primary || extraDays.includes(target)}
                   disabled={primary} onChange={(event) => setExtraDays((current) => event.target.checked ? [...current, target] : current.filter((value) => target !== value))} />
                 {label.slice(0, 3)}
               </label>

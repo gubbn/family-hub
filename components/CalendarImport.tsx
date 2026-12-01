@@ -140,7 +140,7 @@ export default function CalendarImport() {
             className="max-w-full rounded-xl border border-slate-300 p-2 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-2 file:py-1" />
         </label>
         <button type="submit" disabled={(!file && !nameChanged) || loading || working}
-          className="rounded-xl bg-slate-900 px-4 py-2.5 font-semibold text-white disabled:opacity-50">
+          className="rounded-xl bg-blue-600 px-4 py-2.5 font-semibold text-white enabled:hover:bg-blue-700 disabled:opacity-50">
           {!calendar ? 'Import calendar' : file ? 'Replace calendar' : 'Save calendar name'}
         </button>
       </form>

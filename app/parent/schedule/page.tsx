@@ -32,7 +32,7 @@ function ScheduleSections() {
       {sections.map((section) => <button key={section.id} type="button" aria-pressed={active === section.id}
         aria-controls={`week-${section.id}`} onClick={() => open(section.id)}
         className={`min-h-11 rounded-xl px-2 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-          active === section.id ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
+          active === section.id ? 'bg-blue-600 text-white' : 'text-slate-700 hover:bg-slate-100'
         }`}>
         {section.label}
       </button>)}
@@ -45,12 +45,12 @@ function ScheduleSections() {
     </div>
     <div id="week-calendars" hidden={active !== 'calendars'} className="space-y-3">
       {visited.includes('calendars') && <>
-        <details name="our-week-calendars" className="rounded-2xl border border-slate-200 bg-white">
-          <summary className="cursor-pointer px-4 py-3 font-semibold sm:px-5">Sync a personal calendar</summary>
+        <details name="our-week-calendars" className="group rounded-2xl border border-slate-200 bg-white open:border-blue-200">
+          <summary className="cursor-pointer px-4 py-3 font-semibold group-open:text-blue-700 sm:px-5">Sync a personal calendar</summary>
           <CalendarSync />
         </details>
-        <details name="our-week-calendars" className="rounded-2xl border border-slate-200 bg-white">
-          <summary className="cursor-pointer px-4 py-3 font-semibold sm:px-5">Import a calendar file</summary>
+        <details name="our-week-calendars" className="group rounded-2xl border border-slate-200 bg-white open:border-blue-200">
+          <summary className="cursor-pointer px-4 py-3 font-semibold group-open:text-blue-700 sm:px-5">Import a calendar file</summary>
           <CalendarImport />
         </details>
       </>}

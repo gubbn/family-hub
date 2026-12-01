@@ -8,7 +8,7 @@ import { appointmentEvent, appointmentFields, eventTimeLabel, formatCalendarDay,
 
 const emptyDetails = { title: '', start_time: '', end_time: '', location: '', notes: '' }
 const inputStyle = 'min-w-0 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal'
-const primaryButton = 'min-h-10 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50'
+const primaryButton = 'min-h-10 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white enabled:hover:bg-blue-700 disabled:opacity-50'
 
 export default function CalendarAppointments() {
   const { householdId } = useHousehold()

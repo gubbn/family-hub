@@ -136,7 +136,7 @@ export default function SchedulePage() {
             </h2>
             <div className="flex flex-wrap gap-2 text-sm font-semibold">
               {(['day', 'week'] as const).map((option) => <button key={option} type="button" aria-pressed={view === option}
-                onClick={() => setView(option)} className={`rounded-lg border px-3 py-2 ${view === option ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'}`}>
+                onClick={() => setView(option)} className={`rounded-lg border px-3 py-2 ${view === option ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
                 {option === 'day' ? 'Day' : 'Week'}
               </button>)}
               <button type="button" onClick={() => setSelectedDate(addDays(dateStart, -numberOfDays))}

@@ -106,7 +106,7 @@ export default function CalendarSync() {
               onChange={(event) => setCalendarUrl(event.target.value)} className="rounded-xl border border-slate-300 px-3 py-2.5" />
           </label>
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={!calendarUrl.trim() && !nameChanged} className="rounded-xl bg-slate-900 px-4 py-2.5 font-semibold text-white disabled:opacity-50">
+            <button type="submit" disabled={!calendarUrl.trim() && !nameChanged} className="rounded-xl bg-blue-600 px-4 py-2.5 font-semibold text-white enabled:hover:bg-blue-700 disabled:opacity-50">
               {working === 'save' ? 'Saving…' : !feed ? 'Connect calendar' : calendarUrl.trim() ? 'Replace connection' : 'Save calendar name'}
             </button>
             {feed && <button type="button" onClick={() => void submit('refresh')} className="rounded-xl border border-slate-300 px-4 py-2.5 font-semibold">
