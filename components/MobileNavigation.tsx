@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react'
 import { hubLinks, isHubLinkActive } from '@/lib/navigation'
 
 const mainLinks = [hubLinks[0], hubLinks[4], hubLinks[1], hubLinks[2]]
-const moreLinks = [hubLinks[5], { href: '/shopping', label: 'Shopping', emoji: '🛒' }, hubLinks[6], hubLinks[3], hubLinks[7]]
+const moreLinks = [hubLinks[5], hubLinks[6], hubLinks[3], hubLinks[7]]
 const navItem = 'flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-blue-600'
 
 export default function MobileNavigation({ householdName, signOut }: { householdName: string; signOut: () => Promise<void> }) {

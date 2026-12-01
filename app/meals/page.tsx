@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
 import { supabase } from '../../lib/supabaseClient'
 import NavBar from '../../components/NavBar'
 import { useHousehold } from '../../components/AuthProvider'
@@ -232,10 +231,7 @@ export default function MealsPage() {
       <div className="mx-auto max-w-7xl">
         <NavBar />
 
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 md:mb-6">
-          <h1 className="text-5xl font-bold tracking-tight">Meals</h1>
-          <Link href="/shopping" className="inline-flex min-h-11 items-center rounded-xl bg-white px-3 text-sm font-semibold text-blue-800 hover:bg-blue-50 md:hidden">Shopping list</Link>
-        </div>
+        <h1 className="mb-3 text-5xl font-bold tracking-tight md:mb-6">Meals</h1>
 
         <section data-mobile-hidden={mobileSection === 'ratings'} className="mb-3 rounded-2xl bg-white p-3 shadow-sm md:mb-6 md:rounded-3xl md:p-6">
           <MobileMemberPicker label="Rating as" members={familyMembers} selected={selectedMember} onSelect={setSelectedMember} />
