@@ -1,5 +1,5 @@
+import { buildPushPayload } from '@block65/webcrypto-web-push'
 import { createClient } from '@supabase/supabase-js'
-import webpush from 'web-push'
 import {
   calendarDay, calendarOccurrences, reminderMessage, reminderRange, type ReminderScope, type WeeklyEvent,
 } from '../_shared/calendar.ts'
@@ -78,17 +78,16 @@ Deno.serve(async (request) => {
         console.error('Could not expand an imported calendar for a reminder')
       }
       const payload = reminderMessage(subscription.scope, today, weekly, imported)
-      const details = webpush.generateRequestDetails({
+      const details = await buildPushPayload({ data: payload, options: { ttl: 900 } }, {
         endpoint: subscription.endpoint,
+        expirationTime: null,
         keys: { p256dh: subscription.p256dh, auth: subscription.auth_secret },
-      }, JSON.stringify(payload), {
-        TTL: 900,
-        vapidDetails: { subject: url, publicKey: config.public_key, privateKey: config.private_key },
+      }, {
+        subject: url, publicKey: config.public_key, privateKey: config.private_key,
       })
-      const response = await fetch(details.endpoint, {
-        method: 'POST',
-        headers: details.headers as Record<string, string>,
-        body: details.body ? new Uint8Array(details.body) : undefined,
+      const response = await fetch(subscription.endpoint, {
+        ...details,
+        body: new Uint8Array(details.body),
         signal: AbortSignal.timeout(6_000),
         redirect: 'error',
       })

@@ -1,7 +1,7 @@
 {
   "imports": {
+    "@block65/webcrypto-web-push": "npm:@block65/webcrypto-web-push@2.0.0",
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2.106.2",
-    "ical.js": "npm:ical.js@2.2.1",
-    "web-push": "npm:web-push@4.0.0"
+    "ical.js": "npm:ical.js@2.2.1"
   }
 }
