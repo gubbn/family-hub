@@ -117,9 +117,8 @@ export default function CalendarImport() {
   }
 
   return (
-    <section className="rounded-3xl bg-white p-6 shadow-sm">
-      <h2 className="text-2xl font-semibold">Import a calendar</h2>
-      <p className="mt-2 text-slate-600">Upload an .ics export to show its events in Our Day. Upload a fresh export when your calendar changes.</p>
+    <section className="px-4 pb-4 sm:px-5 sm:pb-5">
+      <p className="text-slate-600">Upload an .ics export to show its events in Our Day. Upload a fresh export when your calendar changes.</p>
       {calendar && <p className="mt-3 break-words text-sm text-slate-700">
         <strong>{calendar.file_name}</strong> · Imported {new Date(calendar.imported_at).toLocaleDateString('en-GB')}
       </p>}

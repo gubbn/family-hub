@@ -78,9 +78,8 @@ export default function CalendarSync() {
   }
 
   return (
-    <section className="rounded-3xl bg-white p-6 shadow-sm">
-      <h2 className="text-2xl font-semibold">Sync a personal calendar</h2>
-      <p className="mt-2 text-slate-600">Events you sync are visible to your household in Our Day and its reminders. Family Hub checks the provider about every 15 minutes.</p>
+    <section className="px-4 pb-4 sm:px-5 sm:pb-5">
+      <p className="text-slate-600">Events you sync are visible to your household in Our Day and its reminders. Family Hub checks the provider about every 15 minutes.</p>
       <details className="mt-3 text-sm text-slate-700">
         <summary className="cursor-pointer font-semibold">Find your subscription link</summary>
         <ul className="mt-2 grid gap-1">

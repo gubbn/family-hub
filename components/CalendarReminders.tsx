@@ -147,8 +147,8 @@ export default function CalendarReminders() {
   }
 
   return (
-    <section className="rounded-3xl bg-white p-6 shadow-sm">
-      <h2 className="text-2xl font-semibold">Daily push reminder</h2>
+    <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <h2 className="text-xl font-semibold">Daily push reminder</h2>
       <p className="mt-2 text-slate-600">Choose which events to see and when to get the reminder on this device.</p>
       {availability && <p role="status" className="mt-3 text-sm text-slate-700">{availability}</p>}
       {registration && <form onSubmit={save} className="mt-4 flex flex-wrap items-end gap-3">
